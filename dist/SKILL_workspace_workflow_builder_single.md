@@ -490,6 +490,7 @@ Each file will show a diff for confirmation before writing.
 Proceed with sync? [yes/no]
 ```
 
+List only the copies that exist: never recreate one the user deleted.
 Apply Phase 5 risk tiers to all sync operations.
 
 ---
@@ -1156,11 +1157,13 @@ Based on selection, determine which files to generate:
 > every one of those files carries the same body, byte for byte. No entry file
 > points at another. The harness decides which file it loads and may never
 > resolve a reference to a second one -- Claude Code loads a project's
-> `CLAUDE.md` and does not load `AGENTS.md` -- so each entry file has to be
-> complete on its own. The obligation this creates: **every later edit to the
-> rules must land in every copy.**
+> `CLAUDE.md` and, by default, no `AGENTS.md` beside it -- so each entry file has
+> to be complete on its own. The obligation this creates: **every later edit to
+> the rules must land in every copy present.** Some tools load two copies
+> (Antigravity, VS Code Copilot, Devin Desktop); which spare the user may then
+> delete is in "Why the copies are identical" in `entry-file-templates.md`.
 >
-> *(每个选中的 Agent 都生成自己的原生文件名，而这些文件的内容逐字节相同，互不指向。加载哪个文件由运行时决定，它可能永远不会去读第二个文件——例如 Claude Code 只加载 `CLAUDE.md`，不加载 `AGENTS.md`——所以每个入口文件都必须自身完整。由此带来的义务：**今后对规则的每一次修改，都必须同步到每一份副本。**)*
+> *(每个选中的 Agent 都生成自己的原生文件名，而这些文件的内容逐字节相同，互不指向。加载哪个文件由运行时决定，它可能永远不会去读第二个文件——例如 Claude Code 默认只加载 `CLAUDE.md`，不加载旁边的 `AGENTS.md`——所以每个入口文件都必须自身完整。由此带来的义务：**今后对规则的每一次修改，都必须同步到每一份现存的副本。** 有些工具会同时加载两份（Antigravity、VS Code Copilot、Devin Desktop），这时用户可以删除多余的一份，但 `AGENTS.md` 必须保留。)*
 
 ---
 
@@ -1931,7 +1934,15 @@ identical" at the end of this file.
 > It ships as <n> byte-identical entry files -- <selected entry filenames> --
 > so whichever one your harness loaded is the whole specification: there is
 > nothing further to read, and no other entry file to resolve. Every edit must
-> land in all of them.
+> land in every copy present.
+
+[B0 GENERATED `AGENTS.md` AND ANOTHER ENTRY FILE ONLY -- keep just the clause(s) whose file was generated, and place this inside the quote block above]:
+>
+> **Spare entry files:** some tools load two of the copies, so the user may
+> delete one: `GEMINI.md` for Antigravity if they do not use Gemini CLI,
+> `CLAUDE.md` for VS Code Copilot or Devin Desktop if they do not use Claude
+> Code. `AGENTS.md` always stays. Never delete a copy unasked, and never
+> restore a deleted one.
 
 ---
 
@@ -2383,7 +2394,7 @@ gets a single file; there is nothing to copy.
 
 A harness decides for itself which file it loads, and not every harness
 resolves a reference from one entry file to another. Claude Code loads a
-project's `CLAUDE.md` and does not load `AGENTS.md`, so a `CLAUDE.md` that
+project's `CLAUDE.md` and, by default, no `AGENTS.md` beside it, so a `CLAUDE.md` that
 carried only identity plus "read `AGENTS.md` before planning" left the model
 announcing every session that it had not read the rules -- the harness had
 already framed the pointer as the project's instructions, and the rules
@@ -2393,12 +2404,25 @@ Identical copies remove the question. Whatever the harness loads is the whole
 specification, no import directive is needed, and no runtime can be wrong about
 where the rules live.
 
-The cost is duplication, and it is smaller than it looks: a deployed workspace
-runs one agent, so only one entry file is ever loaded and the others cost disk,
-not context. State the trade honestly when handing the workspace over, and
-name the one obligation it creates: **every edit to the rules must land in
-every copy.** A drift check that diffs the copies pairwise is the cheapest way
-to enforce it, and it is an A-check: it returns pass or fail with no judgment.
+The cost is duplication. Most tools load one entry file, so the other copies
+cost disk, not context. Some tools load two: the rules stay the same, but the
+text is paid for twice. When handing over a workspace that has `AGENTS.md` and
+another entry file, tell the user which spare they may delete:
+
+| The user's tool | May delete | Keep it if |
+|-----------------|------------|------------|
+| Google Antigravity | `GEMINI.md` | they also use Gemini CLI, which reads `GEMINI.md` by default |
+| GitHub Copilot in VS Code, or Devin Desktop | `CLAUDE.md` | they also use Claude Code. From version 2.1.281 it can read `AGENTS.md` instead, but only when no `CLAUDE.md` or `CLAUDE.local.md` is in the folder or above it |
+
+`AGENTS.md` always stays: Codex and every tool in the table read it. Aider loads
+none of the three by itself and needs `read: [AGENTS.md]` in `.aider.conf.yml`.
+(Each tool's documentation, 2026-12-18. Antigravity's says that rules add up, but
+not plainly that two files in one folder both load.)
+
+Name the one obligation the copies create: **every edit to the rules must land
+in every copy present.** A drift check that diffs the copies pairwise is the
+cheapest way to enforce it, and it is an A-check: it returns pass or fail with no
+judgment. It compares the copies that exist; one the user deleted is not a failure.
 Ship one with the workspace rather than naming a script from somewhere else --
 a generated workspace has only the files you gave it.
 
@@ -4898,6 +4922,7 @@ grep -P '[^\x00-\x7F]' CLAUDE.md AGENTS.md GEMINI.md GIT_WORKFLOW.md \
 | Gate | Check | Fix on failure |
 |------|-------|----------------|
 | Multi-Agent Coordination present | When B0 selects more than one agent, every generated entry file carries the `Multi-Agent Coordination` subsection: the lead named from B4's follow-up, an ownership table in which no path appears in two agents' Writes cells (nested paths such as `src/` and `src/api/` count as overlap), the shared-log exception, and the five-field brief format. When B0 selects one agent, the subsection is absent | Generate the subsection from `entry-file-templates.md` per B4; ask the B4 follow-up if the lead or the owned paths are missing -- never invent them; give an overlapping path to one writer |
+| Spare-copy rule carried | When B0 generated `AGENTS.md` and another entry file, the opening quote block says which spare copy the user may delete, names only files that were generated, and contains "never restore a deleted one". Otherwise the paragraph is absent | Add it from `entry-file-templates.md`, or cut the clause for a file that was not generated |
 | Delegation carried | When Branch S or D is generated, its Phase 2 carries the `DELEGATION` fragment expanded, capability gate included | Expand `DELEGATION` from `agent-file-templates.md` |
 
 **Audit and enforcement validation (entry files) -- [A]:**
@@ -5019,6 +5044,10 @@ After all operations complete:
 ║   3. Share AGENTS.md with your team for onboarding          ║
 ║      (share the file directly - not via git, unless         ║
 ║      option B/C was selected)                               ║
+║   [If AGENTS.md and another entry file were generated:      ║
+║      your tool may load two copies - show the table in      ║
+║      entry-file-templates.md, "Why the copies are           ║
+║      identical", and say which spare you may delete]        ║
 ║   [4. If A5=C: Agent will back-fill PENDING hash entries    ║
 ║       in CHANGELOG.md on the next edit to that file]        ║
 ╚═════════════════════════════════════════════════════════════╝

@@ -9,7 +9,8 @@ your runtime:
 |---------|-------|
 | Claude Code | Clone into your personal skills folder: `git clone https://github.com/Josh-Chung/workspace-workflow-builder ~/.claude/skills/workspace-workflow-builder`. For one project only, clone into that project's `.claude/skills/` instead |
 | Claude app (claude.ai, desktop) | From a clone, build a ZIP whose root folder carries the skill's name: `git archive --format=zip --prefix=workspace-workflow-builder/ -o workspace-workflow-builder.zip HEAD`. Upload that ZIP under Skills in Claude's settings |
-| Codex CLI, Antigravity, other single-file runtimes | Use `dist/SKILL_workspace_workflow_builder_single.md`, the whole skill in one file (see Cross-runtime support) |
+| Codex CLI, Antigravity | Clone into the personal skills folder both read: `git clone https://github.com/Josh-Chung/workspace-workflow-builder ~/.agents/skills/workspace-workflow-builder`. For one project only, clone into that project's `.agents/skills/` instead |
+| A tool with no skill support | Paste `dist/SKILL_workspace_workflow_builder_single.md`, the whole skill in one file (see Cross-runtime support). Never save it as `AGENTS.md` or a rule file: at about 300 KB it is far past what those hold |
 
 The package's own checks are listed in `CHECKS` and run from the package
 root: `sh tests/test_user_level_snippet.sh` and
@@ -26,7 +27,7 @@ License: MIT -- see `LICENSE`.
 - **Type:** C (Skill)
 - **Delivery form:** `SKILL.md` package with progressive disclosure
 - **Target runtimes:** Claude (Anthropic), Codex CLI (OpenAI),
-  Antigravity (Google) -- single-file edition for non-Claude runtimes
+  Antigravity (Google) -- single-file edition for tools with no skill support
 - **Deployment language:** Bilingual (English + Chinese)
 
 ---
@@ -56,8 +57,9 @@ AI agent workspace for any project type. The skill handles three modes:
    CI pipelines or CODEOWNERS.
 4. Sandbox environments degrade gracefully (patch artifacts instead of
    blocking prompts).
-5. Cross-runtime compatibility: the single-file edition works on Codex
-   CLI and Antigravity without modification.
+5. Cross-runtime compatibility: the same folder installs in Claude Code,
+   Codex CLI and Antigravity without modification, and the single-file edition
+   covers tools with no skill support.
 
 ---
 
@@ -267,10 +269,14 @@ included, whenever the mode is still unclear.
 
 The single-file edition (`dist/SKILL_workspace_workflow_builder_single.md`)
 is built by `scripts/build-single-file.sh`. It concatenates `SKILL.md` with
-all reference files as appendices, producing a self-contained prompt for
-platforms that consume a single file (Codex CLI, Antigravity). Pointer lines
-in the body ("read `references/<file>.md`") map to the appendix of the same
-title.
+all reference files as appendices, producing a self-contained prompt to paste
+into a tool with no skill support. Pointer lines in the body
+("read `references/<file>.md`") map to the appendix of the same title.
+
+Codex CLI and Antigravity do not need it: both load skill folders from
+`.agents/skills/` (their documentation, 2026-12-18; not run live here). Used as
+an instruction file it would be cut short: Codex stops adding instruction files
+at 32 KiB in total, and Antigravity cuts a rule file at 24,000 bytes.
 
 ---
 

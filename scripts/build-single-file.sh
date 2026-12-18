@@ -6,8 +6,9 @@
 # Usage:   sh scripts/build-single-file.sh
 # Output:  dist/SKILL_workspace_workflow_builder_single.md
 #
-# The output is a self-contained prompt for platforms that consume a single
-# file (e.g. OpenAI Codex CLI, Google Antigravity). Pointer lines in the body
+# The output is a self-contained prompt to paste into a tool with no skill
+# support. Codex CLI and Antigravity load the folder itself from
+# .agents/skills/ and do not need this file. Pointer lines in the body
 # ("read references/<file>.md") map to the appendix of the same title; the
 # Edge Cases table in SKILL.md documents this mapping for the consuming agent.
 

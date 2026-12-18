@@ -490,6 +490,7 @@ Each file will show a diff for confirmation before writing.
 Proceed with sync? [yes/no]
 ```
 
+List only the copies that exist: never recreate one the user deleted.
 Apply Phase 5 risk tiers to all sync operations.
 
 ---

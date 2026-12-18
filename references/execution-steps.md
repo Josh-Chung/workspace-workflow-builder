@@ -168,6 +168,7 @@ grep -P '[^\x00-\x7F]' CLAUDE.md AGENTS.md GEMINI.md GIT_WORKFLOW.md \
 | Gate | Check | Fix on failure |
 |------|-------|----------------|
 | Multi-Agent Coordination present | When B0 selects more than one agent, every generated entry file carries the `Multi-Agent Coordination` subsection: the lead named from B4's follow-up, an ownership table in which no path appears in two agents' Writes cells (nested paths such as `src/` and `src/api/` count as overlap), the shared-log exception, and the five-field brief format. When B0 selects one agent, the subsection is absent | Generate the subsection from `entry-file-templates.md` per B4; ask the B4 follow-up if the lead or the owned paths are missing -- never invent them; give an overlapping path to one writer |
+| Spare-copy rule carried | When B0 generated `AGENTS.md` and another entry file, the opening quote block says which spare copy the user may delete, names only files that were generated, and contains "never restore a deleted one". Otherwise the paragraph is absent | Add it from `entry-file-templates.md`, or cut the clause for a file that was not generated |
 | Delegation carried | When Branch S or D is generated, its Phase 2 carries the `DELEGATION` fragment expanded, capability gate included | Expand `DELEGATION` from `agent-file-templates.md` |
 
 **Audit and enforcement validation (entry files) -- [A]:**
@@ -289,6 +290,10 @@ After all operations complete:
 ║   3. Share AGENTS.md with your team for onboarding          ║
 ║      (share the file directly - not via git, unless         ║
 ║      option B/C was selected)                               ║
+║   [If AGENTS.md and another entry file were generated:      ║
+║      your tool may load two copies - show the table in      ║
+║      entry-file-templates.md, "Why the copies are           ║
+║      identical", and say which spare you may delete]        ║
 ║   [4. If A5=C: Agent will back-fill PENDING hash entries    ║
 ║       in CHANGELOG.md on the next edit to that file]        ║
 ╚═════════════════════════════════════════════════════════════╝

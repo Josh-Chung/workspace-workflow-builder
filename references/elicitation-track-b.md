@@ -54,11 +54,13 @@ Based on selection, determine which files to generate:
 > every one of those files carries the same body, byte for byte. No entry file
 > points at another. The harness decides which file it loads and may never
 > resolve a reference to a second one -- Claude Code loads a project's
-> `CLAUDE.md` and does not load `AGENTS.md` -- so each entry file has to be
-> complete on its own. The obligation this creates: **every later edit to the
-> rules must land in every copy.**
+> `CLAUDE.md` and, by default, no `AGENTS.md` beside it -- so each entry file has
+> to be complete on its own. The obligation this creates: **every later edit to
+> the rules must land in every copy present.** Some tools load two copies
+> (Antigravity, VS Code Copilot, Devin Desktop); which spare the user may then
+> delete is in "Why the copies are identical" in `entry-file-templates.md`.
 >
-> *(每个选中的 Agent 都生成自己的原生文件名，而这些文件的内容逐字节相同，互不指向。加载哪个文件由运行时决定，它可能永远不会去读第二个文件——例如 Claude Code 只加载 `CLAUDE.md`，不加载 `AGENTS.md`——所以每个入口文件都必须自身完整。由此带来的义务：**今后对规则的每一次修改，都必须同步到每一份副本。**)*
+> *(每个选中的 Agent 都生成自己的原生文件名，而这些文件的内容逐字节相同，互不指向。加载哪个文件由运行时决定，它可能永远不会去读第二个文件——例如 Claude Code 默认只加载 `CLAUDE.md`，不加载旁边的 `AGENTS.md`——所以每个入口文件都必须自身完整。由此带来的义务：**今后对规则的每一次修改，都必须同步到每一份现存的副本。** 有些工具会同时加载两份（Antigravity、VS Code Copilot、Devin Desktop），这时用户可以删除多余的一份，但 `AGENTS.md` 必须保留。)*
 
 ---
 
