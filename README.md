@@ -93,8 +93,9 @@ skills/workspace-workflow-builder/
 |   +-- execution-steps.md            # Appendix S: Phase 5 steps + command quick reference
 |   +-- print-output.md               # Appendix T: press-file font type, outlining, preflight
 |   +-- user-level-files.md           # Appendix U: home-folder instruction files (U1-U3, Mode C)
+|   +-- user-level-write.md           # Appendix V: writing and validating those files (Step 3b)
 +-- tests/
-|   +-- test_user_level_snippet.sh    # Rung O: runs the shipped resolution + validation snippets on 35 fixtures
+|   +-- test_user_level_snippet.sh    # Rung O: runs the shipped resolution + validation snippets on 36 fixtures
 |   +-- test_elicitation_consumers.sh # Rung A: every question has a reader, U ones too; 6 fixtures
 |   +-- test_detail_ownership.sh      # Rung A: the project decides its details, never a rule; 3 fixtures
 +-- scripts/
@@ -111,6 +112,7 @@ skills/workspace-workflow-builder/
 | Phase 3 entry, Track A | `references/elicitation-questions.md` |
 | Phase 3, after Track A resolves | `references/elicitation-track-b.md` |
 | Phase 1 when the mode is C (Home only); Phase 3 right after B0; Phase 4 and Phase 5 Step 3b, only when U1 != A | `references/user-level-files.md` |
+| Phase 5 Step 3b, only when U1 != A | `references/user-level-write.md` |
 | Phase 4, Category A generation | `references/project-file-templates.md` |
 | Phase 4, Category B core + fragments | `references/agent-file-templates.md` |
 | Phase 4, Category B entry files | `references/entry-file-templates.md` |
@@ -343,7 +345,7 @@ at 32 KiB in total, and Antigravity cuts a rule file at 24,000 bytes.
   `/context` and look for the target's path; for an Other runtime, ask it in
   a new session what its instructions say about the working language, or use
   its own command that lists loaded files. The written block itself is
-  A-checked by the snippets in `references/user-level-files.md`, and the
+  A-checked by the snippet in `references/user-level-write.md`, and the
   snippets are held to 36 fixture cases, must-fail cases included, by
   `tests/test_user_level_snippet.sh`, which A11 runs through `CHECKS`.
 - Facts the docs do not state stay questions, never assumptions: which global names
@@ -410,6 +412,15 @@ in seconds, and Step 3b re-composes after a failed check.
 | `sh scripts/check-artifact.sh skills/workspace-workflow-builder` | A | PASS -- A2-A15 ok, A1 skipped (a skill has no `AGENTS.md`) |
 | The documents clause fits each branch's Phase 2 Step 1; no other template line still sends details to the user as conflicts | J | author's own context: one defect found and fixed (PHASE 1, shared by every branch, named the URD and PRD only) |
 | A full workspace generated with the new section, and an agent following it | J | not run -- Known Limitations |
+
+## Testing Summary -- Model Guides and the Split (2026-12-25)
+
+| Check | Rung | Result |
+|---|---|---|
+| `tests/test_user_level_snippet.sh` | O | 36 passed, 0 failed. Red first twice: case 36 (`CLAUDE_CONFIG_DIR`), then `FAIL  module not found` for `user-level-write.md` before the split |
+| `tests/test_elicitation_consumers.sh` | A | 10 passed, 0 failed. Cases 9-10 (B7 = D has fixed wording and is the default) failed first |
+| Split of `user-level-files.md` | A | The write procedure and validation moved to `user-level-write.md` verbatim; 32,601 bytes became 22,147 and 11,162 |
+| An agent follows B7 = D on a real tool failure | J | not checked |
 
 ## Iteration Suggestions
 

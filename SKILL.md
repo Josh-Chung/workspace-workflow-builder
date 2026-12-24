@@ -59,6 +59,7 @@ Rules).
 | Phase 3 entry, Track A | `references/elicitation-questions.md` (Appendix B) |
 | Phase 3, after Track A resolves | `references/elicitation-track-b.md` (Appendix C) |
 | Phase 1 when the mode is C (Home only); Phase 3 right after B0; Phase 4 and Phase 5 Step 3b, only when U1 != A | `references/user-level-files.md` (Appendix U) |
+| Phase 5 Step 3b, only when U1 != A | `references/user-level-write.md` (Appendix V) |
 | Phase 4, Category A generation | `references/project-file-templates.md` (Appendix D) |
 | Phase 4, Category B core + fragments | `references/agent-file-templates.md` (Appendix E) |
 | Phase 4, Category B entry files | `references/entry-file-templates.md` (Appendix F) |
@@ -380,8 +381,8 @@ The plan document contains two categories of deliverables (three when U1 != A):
   managed personal-defaults block for each U1 target in the home folder. These
   load in every project on the machine, so they carry personal defaults only,
   never this project's rules; Category B stays complete without them. Read
-  `references/user-level-files.md` for the block template, target resolution,
-  and the 🟠 Home tier write procedure.
+  `references/user-level-files.md` for the block template and target resolution;
+  the 🟠 Home tier write procedure is in `references/user-level-write.md`.
 
 ### Plan Document Confirmation Gate
 

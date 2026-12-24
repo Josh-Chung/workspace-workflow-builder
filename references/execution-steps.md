@@ -2,7 +2,7 @@
 id: execution-steps
 scope: "Phase 5 execution procedures: risk-tiered directory creation, new-file creation, modifications, user-level instruction files (Step 3b), deletions, execution summary, plus the key-command quick reference"
 read-when: "Entering Phase 5 (after the Phase 4 plan document is confirmed)"
-depends-on: [project-file-templates, agent-file-templates, user-level-files]
+depends-on: [project-file-templates, agent-file-templates, user-level-files, user-level-write]
 priority: P0
 tags: [execution, file-creation, migration, risk-tiers, commands]
 ---
@@ -209,7 +209,7 @@ Runs after every workspace file is written; in Mode C (Home only) it is the
 whole of Phase 5. Each U1 target lives in the home
 folder and loads in every project on the machine, so this step never
 auto-executes: show the full diff and confirm **per file, even for a new
-file**. Follow the Write Procedure in `references/user-level-files.md`
+file**. Follow the Write Procedure in `references/user-level-write.md`
 exactly -- checks first, pre-image, compose by marker state, confirm, then
 validate with its snippet. Only the managed personal-defaults block is ever
 written; the user's own text outside the markers is never changed.
@@ -281,7 +281,7 @@ After all operations complete:
 ║   👤 <each U1 target>   ✅ block / 📄 .proposed (sandbox)   ║
 ║   ⏳ Live load checks: BLOCKED until you run them -         ║
 ║      Claude Code: /context all  |  Gemini CLI: /memory show ║
-║      Codex, Antigravity, Other: see user-level-files.md     ║
+║      Codex, Antigravity, Other: see user-level-write.md     ║
 ╠═════════════════════════════════════════════════════════════╣
 ║ Next steps:                                                 ║
 ║   1. Review generated files and adjust agent-specific       ║

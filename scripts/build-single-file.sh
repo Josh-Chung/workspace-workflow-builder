@@ -53,6 +53,7 @@ append_appendix "R" "references/visual-presentation.md"
 append_appendix "S" "references/execution-steps.md"
 append_appendix "T" "references/print-output.md"
 append_appendix "U" "references/user-level-files.md"
+append_appendix "V" "references/user-level-write.md"
 
 # Sanity checks
 fence_count=$(grep -c '^```' "$OUT" || true)

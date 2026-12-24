@@ -1,7 +1,7 @@
 #!/bin/sh
-# Rung O check for the two snippets shipped in references/user-level-files.md:
-# the resolution snippet ("## Target Resolution") and the validation snippet
-# ("#### Validation snippet").
+# Rung O check for the two shipped snippets: the resolution snippet
+# ("## Target Resolution" in references/user-level-files.md) and the validation
+# snippet ("#### Validation snippet" in references/user-level-write.md).
 #
 # Extracts each snippet verbatim from the module -- never a copy kept here, so
 # the test cannot pass against code the skill does not ship -- then runs it
@@ -19,7 +19,8 @@
 set -u
 HERE=$(cd "$(dirname "$0")" && pwd)
 MOD="$HERE/../references/user-level-files.md"
-[ -f "$MOD" ] || { echo "FAIL  module not found: $MOD"; exit 1; }
+WMOD="$HERE/../references/user-level-write.md"
+for m in "$MOD" "$WMOD"; do [ -f "$m" ] || { echo "FAIL  module not found: $m"; exit 1; }; done
 
 W=$(mktemp -d 2>/dev/null) || { echo "BLOCKED  mktemp not found on this host"; exit 127; }
 trap 'rm -rf "$W"' EXIT
@@ -30,8 +31,8 @@ unset CODEX_HOME GEMINI_CLI_HOME CLAUDE_CONFIG_DIR
 
 SNIP="$W/snippet.sh"
 awk '/^#### Validation snippet/{h=1; next} h && /^```sh\r?$/{p=1; next} p && /^```\r?$/{exit} p{print}' \
-  "$MOD" | tr -d '\r' > "$SNIP"
-[ -s "$SNIP" ] || { echo "FAIL  no validation snippet extracted from $MOD"; exit 1; }
+  "$WMOD" | tr -d '\r' > "$SNIP"
+[ -s "$SNIP" ] || { echo "FAIL  no validation snippet extracted from $WMOD"; exit 1; }
 . "$SNIP"
 
 # The resolution snippet: the first sh fence inside "## Target Resolution".

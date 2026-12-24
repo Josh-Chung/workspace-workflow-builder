@@ -59,6 +59,7 @@ Rules).
 | Phase 3 entry, Track A | `references/elicitation-questions.md` (Appendix B) |
 | Phase 3, after Track A resolves | `references/elicitation-track-b.md` (Appendix C) |
 | Phase 1 when the mode is C (Home only); Phase 3 right after B0; Phase 4 and Phase 5 Step 3b, only when U1 != A | `references/user-level-files.md` (Appendix U) |
+| Phase 5 Step 3b, only when U1 != A | `references/user-level-write.md` (Appendix V) |
 | Phase 4, Category A generation | `references/project-file-templates.md` (Appendix D) |
 | Phase 4, Category B core + fragments | `references/agent-file-templates.md` (Appendix E) |
 | Phase 4, Category B entry files | `references/entry-file-templates.md` (Appendix F) |
@@ -380,8 +381,8 @@ The plan document contains two categories of deliverables (three when U1 != A):
   managed personal-defaults block for each U1 target in the home folder. These
   load in every project on the machine, so they carry personal defaults only,
   never this project's rules; Category B stays complete without them. Read
-  `references/user-level-files.md` for the block template, target resolution,
-  and the 🟠 Home tier write procedure.
+  `references/user-level-files.md` for the block template and target resolution;
+  the 🟠 Home tier write procedure is in `references/user-level-write.md`.
 
 ### Plan Document Confirmation Gate
 
@@ -4804,7 +4805,7 @@ convenience of the layout. Name each set and state the level it sits on.
 id: execution-steps
 scope: "Phase 5 execution procedures: risk-tiered directory creation, new-file creation, modifications, user-level instruction files (Step 3b), deletions, execution summary, plus the key-command quick reference"
 read-when: "Entering Phase 5 (after the Phase 4 plan document is confirmed)"
-depends-on: [project-file-templates, agent-file-templates, user-level-files]
+depends-on: [project-file-templates, agent-file-templates, user-level-files, user-level-write]
 priority: P0
 tags: [execution, file-creation, migration, risk-tiers, commands]
 ---
@@ -5011,7 +5012,7 @@ Runs after every workspace file is written; in Mode C (Home only) it is the
 whole of Phase 5. Each U1 target lives in the home
 folder and loads in every project on the machine, so this step never
 auto-executes: show the full diff and confirm **per file, even for a new
-file**. Follow the Write Procedure in `references/user-level-files.md`
+file**. Follow the Write Procedure in `references/user-level-write.md`
 exactly -- checks first, pre-image, compose by marker state, confirm, then
 validate with its snippet. Only the managed personal-defaults block is ever
 written; the user's own text outside the markers is never changed.
@@ -5083,7 +5084,7 @@ After all operations complete:
 ║   👤 <each U1 target>   ✅ block / 📄 .proposed (sandbox)   ║
 ║   ⏳ Live load checks: BLOCKED until you run them -         ║
 ║      Claude Code: /context all  |  Gemini CLI: /memory show ║
-║      Codex, Antigravity, Other: see user-level-files.md     ║
+║      Codex, Antigravity, Other: see user-level-write.md     ║
 ╠═════════════════════════════════════════════════════════════╣
 ║ Next steps:                                                 ║
 ║   1. Review generated files and adjust agent-specific       ║
@@ -5351,7 +5352,7 @@ answers a *compatibility* question, and both must be yes.
 
 ---
 id: user-level-files
-scope: "Opt-in user-level instruction files in the home folder (Claude, Codex, Gemini, or a runtime the user names): the U1-U3 questions (U3: decision support), Mode C (Home only), verified load facts, the managed personal-defaults block, the Home-tier write procedure, the resolution and validation snippets, and edge cases"
+scope: "Opt-in user-level instruction files in the home folder (Claude, Codex, Gemini, or a runtime the user names): the U1-U3 questions (U3: decision support), Mode C (Home only), verified load facts, the managed personal-defaults block, the resolution snippet, and edge cases"
 read-when: "Phase 1 when the mode is C (Home only); Phase 3 right after B0; Phase 4 and Phase 5 Step 3b, only when U1 != A"
 depends-on: [elicitation-track-b]
 priority: P1
@@ -5374,9 +5375,10 @@ tags: [user-level, home-folder, personal-defaults, instruction-files, risk-tiers
 - Mode C - Home only
 - Target resolution
 - Managed block template
-- Write procedure (Home tier) and validation
 - Edge Cases
 - Later changes (Phase 6)
+
+The write procedure and its validation: `references/user-level-write.md`.
 
 ---
 
@@ -5653,6 +5655,65 @@ then says so instead of acting on a capability it lacks.
 
 ---
 
+## Edge Cases
+
+| Situation | Action |
+|---|---|
+| `AGENTS.override.md` is non-empty in the Codex home folder | Codex ignores `AGENTS.md` there. Say so, then ask: write the block into `AGENTS.override.md`, or skip Codex. Never write `AGENTS.md` silently |
+| `CLAUDE_CONFIG_DIR` is set | Use `$CLAUDE_CONFIG_DIR/CLAUDE.md` (documented) |
+| `CODEX_HOME` is set | Use `$CODEX_HOME/AGENTS.md` (documented) |
+| Target is a symlink (e.g. a dotfiles manager) | Edit in place through the link; never replace the link with a new file. Name the real path in the diff header |
+| Marker state is not zero pairs or one ordered pair | Stop. Show each marker line with its line number and ask which block to keep. Never guess |
+| User's text outside the markers contradicts a block line | Show both lines; ask which wins; change only the block - text outside the markers is the user's |
+| A U2 item fails the scope test | Offer it to this project's files; never write it into the user-level file |
+| U3 != A, and a target runtime may have no sub-agents (an Other target, or the user is unsure) | Say so at U3: there, Round 1 falls back to the agent's pick and its deciding reason. Never state that a runtime has sub-agents |
+| U3 = C, and the only model listed shares a target's family (e.g. Codex listed, Codex a target) | Say so at U3 and offer to name one outside that family; otherwise that runtime skips Round 2, as the block's fallback line says |
+| A stated fact cannot be written in ASCII (e.g. a name in its own script) | Ask: transliterate, or keep it and record the ASCII check as FAILED (accepted by the user) - never PASS |
+| Codex combined size check warns | Offer two fixes: trim the block, or raise `project_doc_max_bytes` in the user's Codex `config.toml`. This skill does not edit `config.toml` itself |
+| Sandbox / CI | Never write the home folder; emit `user-level-personal-defaults.proposed.md` plus the next step (`references/user-level-write.md`) |
+| `gemini-filename=set`, or the project's `.gemini/settings.json` sets `context.fileName` | Gemini CLI's memory tool writes the first name listed; the docs do not say which global names load. Show the setting, ask which file gets the block; the `/memory show` O-check settles it |
+| `gemini-dirs-differ` (`GEMINI_CLI_HOME` set) | Gemini CLI reads `$GEMINI_CLI_HOME/.gemini`; Antigravity's docs name no such variable. Ask which CLI the block is for; for both, write both files - two targets, one block |
+| `antigravity-also-loads:` lines | Antigravity loads those files beside `GEMINI.md`. Read them for the contradiction J-check; never put the block in them too - it would load twice |
+| `same-file:` line | One file reached by two targets (a dotfiles symlink, or an Other path equal to a built-in one). Write it once and name both runtimes in the diff header. When only one of the two was selected, say the other runtime gets the block too |
+| Other target: the user does not know the path | Suggest one from your own knowledge, labeled **unverified**; write only to a path the user confirmed |
+| Other target fails the write gate, or the user is unsure | Write nothing there; emit `user-level-personal-defaults.proposed.md` and repeat where the user said it goes |
+| User asks for `<repo>/.codex/AGENTS.md` | Codex does not read it (Verified Load Facts). Keep `AGENTS.md` at the project root and say why |
+
+---
+
+## Later Changes (Phase 6)
+
+A change to the personal defaults is a Mode C run: it edits only the lines
+between the markers, through the same Step 3b procedure - pre-image, diff,
+per-file confirmation, validation. A workspace sync never touches a user-level instruction file, and
+a personal-defaults sync never touches the workspace.
+
+---
+
+# Appendix V - source: references/user-level-write.md
+
+---
+id: user-level-write
+scope: "Writing the managed personal-defaults block into a user-level instruction file: the Home-tier procedure, the sandbox fallback, the validation table and the validation snippet"
+read-when: "Phase 5 Step 3b, only when U1 != A"
+depends-on: [user-level-files]
+priority: P1
+tags: [user-level, home-folder, validation, risk-tiers]
+---
+
+# User-level Instruction Files - Write and Validate
+
+> Phase 5 Step 3b in full. The questions, target resolution (`wwb_resolve`),
+> the block template and the **Edge Cases** table this file names are in
+> `references/user-level-files.md`, read in Phase 4.
+
+## Contents
+
+- Write procedure (Home tier)
+- Validation: the check table and the snippet
+
+---
+
 ## Write Procedure - Phase 5 Step 3b (🟠 Home Tier)
 
 Runs after the workspace files are written (Mode C: right after the plan is
@@ -5817,38 +5878,3 @@ wwb_file_cap() {
   else echo "[WARN] $1 is $n bytes, over the $2-byte cap: the runtime may cut it"; return 1; fi
 }
 ```
-
----
-
-## Edge Cases
-
-| Situation | Action |
-|---|---|
-| `AGENTS.override.md` is non-empty in the Codex home folder | Codex ignores `AGENTS.md` there. Say so, then ask: write the block into `AGENTS.override.md`, or skip Codex. Never write `AGENTS.md` silently |
-| `CLAUDE_CONFIG_DIR` is set | Use `$CLAUDE_CONFIG_DIR/CLAUDE.md` (documented) |
-| `CODEX_HOME` is set | Use `$CODEX_HOME/AGENTS.md` (documented) |
-| Target is a symlink (e.g. a dotfiles manager) | Edit in place through the link; never replace the link with a new file. Name the real path in the diff header |
-| Marker state is not zero pairs or one ordered pair | Stop. Show each marker line with its line number and ask which block to keep. Never guess |
-| User's text outside the markers contradicts a block line | Show both lines; ask which wins; change only the block - text outside the markers is the user's |
-| A U2 item fails the scope test | Offer it to this project's files; never write it into the user-level file |
-| U3 != A, and a target runtime may have no sub-agents (an Other target, or the user is unsure) | Say so at U3: there, Round 1 falls back to the agent's pick and its deciding reason. Never state that a runtime has sub-agents |
-| U3 = C, and the only model listed shares a target's family (e.g. Codex listed, Codex a target) | Say so at U3 and offer to name one outside that family; otherwise that runtime skips Round 2, as the block's fallback line says |
-| A stated fact cannot be written in ASCII (e.g. a name in its own script) | Ask: transliterate, or keep it and record the ASCII check as FAILED (accepted by the user) - never PASS |
-| Codex combined size check warns | Offer two fixes: trim the block, or raise `project_doc_max_bytes` in the user's Codex `config.toml`. This skill does not edit `config.toml` itself |
-| Sandbox / CI | Never write the home folder; emit `user-level-personal-defaults.proposed.md` plus the next step (Write Procedure) |
-| `gemini-filename=set`, or the project's `.gemini/settings.json` sets `context.fileName` | Gemini CLI's memory tool writes the first name listed; the docs do not say which global names load. Show the setting, ask which file gets the block; the `/memory show` O-check settles it |
-| `gemini-dirs-differ` (`GEMINI_CLI_HOME` set) | Gemini CLI reads `$GEMINI_CLI_HOME/.gemini`; Antigravity's docs name no such variable. Ask which CLI the block is for; for both, write both files - two targets, one block |
-| `antigravity-also-loads:` lines | Antigravity loads those files beside `GEMINI.md`. Read them for the contradiction J-check; never put the block in them too - it would load twice |
-| `same-file:` line | One file reached by two targets (a dotfiles symlink, or an Other path equal to a built-in one). Write it once and name both runtimes in the diff header. When only one of the two was selected, say the other runtime gets the block too |
-| Other target: the user does not know the path | Suggest one from your own knowledge, labeled **unverified**; write only to a path the user confirmed |
-| Other target fails the write gate, or the user is unsure | Write nothing there; emit `user-level-personal-defaults.proposed.md` and repeat where the user said it goes |
-| User asks for `<repo>/.codex/AGENTS.md` | Codex does not read it (Verified Load Facts). Keep `AGENTS.md` at the project root and say why |
-
----
-
-## Later Changes (Phase 6)
-
-A change to the personal defaults is a Mode C run: it edits only the lines
-between the markers, through the same Step 3b procedure - pre-image, diff,
-per-file confirmation, validation. A workspace sync never touches a user-level instruction file, and
-a personal-defaults sync never touches the workspace.
