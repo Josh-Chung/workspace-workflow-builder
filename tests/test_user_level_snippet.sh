@@ -178,6 +178,10 @@ expect "34 Other names a known path" fail "same-file: $HOME/.codex/AGENTS.md" ww
 cp "$W/mine" "$HOME/.claude/CLAUDE.md"
 expect "35 one file, two spellings" fail "same-file: $HOME/.claude/CLAUDE.md" wwb_resolve "$HOME/.claude/./CLAUDE.md"
 
+# 36. CLAUDE_CONFIG_DIR moves the Claude target
+res_claude_dir() { CLAUDE_CONFIG_DIR="$W/cc"; export CLAUDE_CONFIG_DIR; wwb_resolve; }
+expect "36 CLAUDE_CONFIG_DIR moves it" pass "absent: $W/cc/CLAUDE.md" res_claude_dir
+
 echo
 echo "$pass passed, $fail failed"
 [ "$fail" -eq 0 ]

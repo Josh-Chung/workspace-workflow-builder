@@ -291,7 +291,7 @@ after B0, whatever B0 chose.
 | B4 Division of work (multi-agent only) | A (one lead writes); lead follow-up still asked | ask | ask |
 | B5 Agent-Git ownership | B (one agent drafts) | ask | ask |
 | B6 GIT_WORKFLOW scope | A (basic) | B (merge + PR standards) | D (full governance) |
-| B7 Failure strategy | B (pause + ask) | B (pause + ask) | C (human-directed fallback) |
+| B7 Failure strategy | D (find the cause first) | D (find the cause first) | C (human-directed fallback) |
 | B8 Audit | B (lightweight) | C (structured) | D (full audit trail) |
 | B9 Memory cleanup | A (event-driven standard) | C (event-driven + iteration review) | C (event-driven + iteration review) |
 | B10 Rule enforcement | A (all prose-level) | B (mark absolutes); follow-up still asked | C (B + wiring checklist); follow-up still asked |
@@ -469,6 +469,7 @@ Detect if a requested change affects shared content:
 | Memory policy change | All agent files + `MEMORY.md` | Sync all |
 | Git responsibility change | All agent files + `GIT_WORKFLOW.md` | Sync all |
 | Agent-specific change only | Only that agent's file | Update single file |
+| Product detail change (a feature, setting, label or tuned number) | The project's own confirmed documents only | No sync - those documents decide details (entry file, "Who Decides What") |
 | Operational rule change (post-init, by the working agent) | `MEMORY.md` only | No sync - rules live in `MEMORY.md` |
 | Personal defaults change | U1 user-level instruction files, managed block only | Run Mode C (🟠 Home tier); a workspace sync never touches these files |
 

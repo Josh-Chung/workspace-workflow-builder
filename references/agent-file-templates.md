@@ -46,6 +46,12 @@ Track B elicitation only. Fabrication prohibited. The **package** is fully
 self-contained (Method Y); each selected entry file carries the whole body, so
 an agent that loads only its own entry file still has every rule.
 
+**Product details stay out of the entry files.** When the user names one during
+elicitation (a feature, setting, label, layout or tuned number), say in the
+plan that PHASE 1 will confirm it in the project's own documents. If one must
+appear, mark it a starting value. Mode B: keep a detail the existing files
+already state, unless the user agrees to move it into a project document.
+
 **Block assembly order -- all seven blocks go into the one shared body:**
 
 | # | Block | Notes |
@@ -54,7 +60,7 @@ an agent that loads only its own entry file still has every rule.
 | 2 | Core Operating Rules | Language, knowledge, critical partnership, clarity, truth |
 | 3 | Project Mandates | Pride, functional reality, user agency; + Living Documentation if A1=A |
 | 4 | Behavioral Discipline | 6 rules: BD-1 through BD-6 |
-| 5 | Workflow (two-phase router) | Reference Files, Entry Point Routing, PHASE 1/2 one-liners. One branch per project (by A1). [A1=A ONLY] additions inside Branch S only |
+| 5 | Workflow (two-phase router) | Reference Files, Who Decides What (every project), Entry Point Routing, PHASE 1/2 one-liners. One branch per project (by A1). [A1=A ONLY] additions inside Branch S only |
 | 6 | Change Logging Rule | Injected only when A5=C (between blocks 5 and 7) |
 | 7 | Agent-Specific Configuration | Per-agent: name, role, tools, memory, responsibilities, Git. Plus the Multi-Agent Coordination subsection when B0 selects more than one agent (variant set by B4) |
 

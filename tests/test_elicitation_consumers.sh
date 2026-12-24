@@ -137,6 +137,11 @@ ufixture f8
 printf '%s\n' '- Role: <U2 answer>' > "$W/f8/tpl.md"
 expect "8 every add-on question read"  pass "ok    U2 read by 1 file(s)" u_consumers "$W/f8"
 
+# 9-10. B7 = D, the default of the two lighter presets, has fixed wording in the
+# entry file template, so a generated workspace gets the rule, not a paraphrase
+expect "9 B7 = D has its wording"      pass "find the cause" grep -A2 -F "[B7 = D]" "$REF/entry-file-templates.md"
+expect "10 B7 = D is the default"      pass "| D (find the cause first) | D (find the cause first) |" grep -F "| B7 Failure strategy |" "$HERE/../SKILL.md"
+
 echo
 echo "$pass passed, $fail failed"
 [ "$fail" -eq 0 ]

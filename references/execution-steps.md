@@ -175,6 +175,7 @@ grep -P '[^\x00-\x7F]' CLAUDE.md AGENTS.md GEMINI.md GIT_WORKFLOW.md \
 
 | Gate | Check | Fix on failure |
 |------|-------|----------------|
+| Detail ownership carried | Every generated entry file has exactly one `### Who Decides What` section, its documents clause names this project's own paths with no `<...>` left, and the sentence on instruction-file conflicts (present when B2 != D) excepts product details | Regenerate the section from `entry-file-templates.md`; take the paths from the generated Phase 2 Step 1, or from the project itself in Mode B |
 | Audit follows B8 | B8 = A: no `**Audit:**` line and no `### Audit Log`. B8 = B: the `**Audit:**` line only (absent when B2 = D). B8 = C: `### Audit Log` with its five-column header. B8 = D: seven columns, and `git check-ignore -q AUDIT_LOG.md` fails (the file is not ignored) | Regenerate the Audit line and section from `entry-file-templates.md` per B8; remove any pattern that ignores `AUDIT_LOG.md` |
 | Enforcement follows B10 | B10 = A: no `## Rule Enforcement`. B10 = B, C or D: the section is present, and every Enforced-by cell is either `prose-level request` or a mechanism named in B10's follow-up -- none other. B10 = C: `docs/rule-enforcement-checklist.md` exists with one row per `prose-level request` row | Regenerate the section from `entry-file-templates.md`; a mechanism the user did not name becomes `prose-level request` |
 

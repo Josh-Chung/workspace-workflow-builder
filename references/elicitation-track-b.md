@@ -244,7 +244,11 @@ Based on selection, determine which files to generate:
 >    - 主 Agent 失败时，在 `MEMORY.md` 记录失败详情，并向用户发出明确提示，**由用户决定**是否切换到备用 Agent 继续任务。备用 Agent 通过读取 `MEMORY.md` 获取上下文后接手。注意：Agent 之间无法自动切换，切换动作由人类执行。
 >    *(On failure, log details to `MEMORY.md` and alert the user clearly - **the user decides** whether to switch to a backup agent. The backup agent picks up context from `MEMORY.md`. Note: agents cannot switch to each other automatically; the handoff is human-executed.)*
 >
-> D) **自定义回退逻辑 / Custom fallback**
+> D) **先查原因，再决定是否停下 / Find the cause first, stop at real blockers**
+>    - Agent 先查明原因，并在任务范围内尝试其他安全的方法。遇到有意设置的限制、有风险、难以撤销或要花钱的步骤，或者没有你就无法继续时，才停下来询问，并报告它绕过的每个失败。适合大多数项目。
+>    *(The agent finds the cause and tries another safe way within the task. It stops and asks only at a deliberate block, before a step that is risky, hard to undo or costs money, or when it cannot continue without you - and it reports every failure it worked around. Suits most projects.)*
+>
+> E) **自定义回退逻辑 / Custom fallback**
 >    - 请描述你希望的失败处理方式。
 >    *(Please describe your preferred failure handling approach.)*
 

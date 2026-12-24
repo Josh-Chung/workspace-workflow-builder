@@ -213,7 +213,33 @@ live inside it). Binding obligations:
 
 Instruction files (`CLAUDE.md` / `AGENTS.md` / `GEMINI.md` / `.workflow-references/`)
 are **read-only** to agents. Durable rule changes go to `MEMORY.md`. Surface
-conflicts with instruction files to the user.
+conflicts with instruction files to the user, except over product details,
+which the next section settles.
+
+### Who Decides What
+
+The instruction files (this file, its copies and `.workflow-references/`)
+decide the mandates, the absolute rules (phrased always, never, every time, or
+must), the process, and the test gates with their limits and targets. The
+project's user-confirmed documents (<where this project keeps them -- Branch
+S, E, D or O: `docs/requirements.md` and `docs/PRD.md`; Branch C:
+`docs/style_guide.md`, `docs/content_calendar.md` and each confirmed Content
+Brief; Branch P: the approved design spec in the artifact's `README.md`; an
+existing project: its own documents, by their real paths>) decide the product
+details: features, settings, defaults, labels, layouts, file formats, tuned
+numbers. An edit you make to them counts only once the user confirms it.
+
+- **If a confirmed document differs from a product detail in these files** ->
+  follow the document, and propose no edit here: the detail here is the
+  starting value of a first build. A gate that names a detail checks the
+  confirmed one.
+- **If a change would widen, waive or reinterpret a mandate, an absolute rule,
+  a gate, a limit or a target, or you cannot tell** -> this wins over the rule
+  above: stop and show the user the exact rule text. If they still want the
+  change, propose the new wording; the work is not merged or released until
+  the rule here has changed on the user's explicit instruction.
+- **If you ask for a merge, or hand over finished work** -> say "Rules
+  touched: none", or name them.
 
 ### Entry Point Routing
 
@@ -299,6 +325,11 @@ Read `.workflow-references/phase-2-execution.md` and follow steps 1-6.
 
 **Failure:** on tool failure, <derived from B7>. On ambiguity, one clarifying
 question, then wait. On conflicting instructions, surface to user.
+[B7 = D]: replace "<derived from B7>." with "find the cause and try another safe way
+within the task. Stop and ask when the block is deliberate (a denied permission,
+a read-only file), when the next step is risky, hard to undo or costs money, or
+when you cannot continue without the user. Report any failure you worked
+around."
 
 [B8 = B, C or D, AND B2 != D]:
 **Audit:** log decisions to `MEMORY.md -> Decision Memory` with rationale,
@@ -395,6 +426,7 @@ enforces it.
 
 | Rule | Section | Enforced by |
 |------|---------|-------------|
+| Project documents decide product details only, never a rule, a gate or a target | Who Decides What | <the mechanism the user named, or `prose-level request`> |
 | <one row per absolute rule in this file, in a few words> | <its section> | <the mechanism the user named in B10's follow-up, as named, or `prose-level request`> |
 
 A `prose-level request` has no guarantee: when its outcome matters, check it
@@ -451,7 +483,9 @@ the next. Do not skip, reorder, or combine steps.
 
 4. **Path Selection.**
    - **Path A (Build required):** Create a **Product Requirements Document (PRD)**
-     outlining features, stack, and modules.
+     outlining features, stack, and modules, any rule, gate or target in the
+     entry file it would change (or "Rules touched: none"), and the checks it
+     adds to the test plan.
    - **Path B (Consultation only):** Create a **Solution Document**
      (comprehensive answer or strategy).
 
@@ -461,6 +495,8 @@ the next. Do not skip, reorder, or combine steps.
    - Apply the same critical modification mechanism as Step 3.
    - **Path B:** Process ends on final user confirmation.
    - **Path A:** Only after explicit PRD confirmation, transition to PHASE 2.
+     From then on the project's confirmed documents decide the product details
+     (entry file, "Who Decides What").
 ````
 
 ---

@@ -12,9 +12,14 @@ your runtime:
 | Codex CLI, Antigravity | Clone into the personal skills folder both read: `git clone https://github.com/Josh-Chung/workspace-workflow-builder ~/.agents/skills/workspace-workflow-builder`. For one project only, clone into that project's `.agents/skills/` instead |
 | A tool with no skill support | Paste `dist/SKILL_workspace_workflow_builder_single.md`, the whole skill in one file (see Cross-runtime support). Never save it as `AGENTS.md` or a rule file: at about 300 KB it is far past what those hold |
 
+**Codex CLI 0.176.0 and later** shows the model only a skill's name by default, so
+the trigger phrases may not start it. Call it directly with `$workspace-workflow-builder`
+(Codex documentation, 2026-12-25).
+
 The package's own checks are listed in `CHECKS` and run from the package
-root: `sh tests/test_user_level_snippet.sh` and
-`sh tests/test_elicitation_consumers.sh`. The Testing Summary also quotes
+root: `sh tests/test_user_level_snippet.sh`,
+`sh tests/test_elicitation_consumers.sh` and
+`sh tests/test_detail_ownership.sh`. The Testing Summary also quotes
 runs of `check-artifact.sh`, the A-check runner of the workspace this skill
 is built in; that runner does not ship with the package.
 
@@ -69,7 +74,7 @@ AI agent workspace for any project type. The skill handles three modes:
 skills/workspace-workflow-builder/
 +-- SKILL.md                          # Main skill definition (process skeleton + decision gates)
 +-- README.md                         # This file (Prompt Design Spec)
-+-- CHECKS                            # Checks A11 runs: the two suites under tests/
++-- CHECKS                            # Checks A11 runs: the three suites under tests/
 +-- LICENSE                           # MIT
 +-- references/
 |   +-- environment-setup.md          # Appendix A: git install & recovery paths
@@ -91,6 +96,7 @@ skills/workspace-workflow-builder/
 +-- tests/
 |   +-- test_user_level_snippet.sh    # Rung O: runs the shipped resolution + validation snippets on 35 fixtures
 |   +-- test_elicitation_consumers.sh # Rung A: every question has a reader, U ones too; 6 fixtures
+|   +-- test_detail_ownership.sh      # Rung A: the project decides its details, never a rule; 3 fixtures
 +-- scripts/
 |   +-- build-single-file.sh          # Concatenates SKILL.md + all references into single-file edition
 +-- dist/
@@ -163,7 +169,7 @@ option produces what it promises stays a J-check.
 | B4 | Multi-agent division of work | One lead writes, the others read and report / Split by domain / Sequential handoff / Orchestration framework (decision record only) / Custom |
 | B5 | Agent-Git ownership | None / Single agent drafts / Split roles / Custom |
 | B6 | GIT_WORKFLOW.md scope | Basic / + merge + PR / + CODEOWNERS + protection / Full governance |
-| B7 | Failure strategy | Silent fail & log / Pause & ask / Human-directed fallback / Custom |
+| B7 | Failure strategy | Silent fail & log / Pause & ask / Human-directed fallback / Find the cause first (default in Solo-Lite and Team-Standard) / Custom |
 | B8 | Audit level | None / Lightweight / Structured / Full trail |
 | B9 | Memory cleanup | Event-driven / Event + time window / Event + iteration review / Custom |
 | B10 | Rule enforcement | All prose-level / Mark absolutes + name a mechanism / + wiring checklist / Custom |
@@ -301,6 +307,7 @@ at 32 KiB in total, and Antigravity cuts a rule file at 24,000 bytes.
 | Preset profiles with override | Reduces question count from 15+ to 2-3 for common cases while preserving full customization | Fixed profiles without override (too rigid); no presets (too many questions for simple projects) |
 | Bilingual (EN + ZH) questions | Primary user base includes Chinese speakers; bilingual phrasing also serves as trigger coverage | English-only (excludes target users); separate localized editions (maintenance burden) |
 | Method Y (full self-containment) | Generated agent files must work independently per runtime; no cross-file references between parallel entry files | DRY references between files (breaks when only one file is loaded) |
+| The project decides its details (2026-12-19): every generated entry file has a "Who Decides What" section | The instruction files keep the mandates, absolute rules, process, gates and targets; the project's user-confirmed documents decide features, settings, labels, layouts and tuned numbers. In a first project built the other way, each confirmed hotkey or label came back as a request to edit read-only files. The limit wins over the freedom, so an agent cannot loosen a rule by calling it a detail, nor by editing a document the user has not confirmed | Detailed instruction files kept in step by proposals (three proposal files in a week); no details at all (a first build loses its starting values); the agent edits its own rules (it could weaken one) |
 | Conditional pruning matrix | Prevents irrelevant questions (solo project never asked about CODEOWNERS); resolution is auditable in confirmation summary | Skip silently (user cannot verify what was assumed); always ask everything (wastes time) |
 | ASCII invariant for instruction files | Machine-detectable corruption; safe across all runtimes and editors | UTF-8 everywhere (invisible corruption risk from BOM, curly quotes, em dashes) |
 | User-level instruction files as an opt-in add-on carrying personal defaults only | A user-level instruction file loads in every project alongside each project file, and the runtime resolves a contradiction arbitrarily -- so it holds only what is true everywhere, and the project files stay complete without it | Copy the generic rules (Core Operating Rules, BD-1 to BD-6) home too (loads them twice per turn and counts toward the Codex 32 KiB cap) |
@@ -337,10 +344,9 @@ at 32 KiB in total, and Antigravity cuts a rule file at 24,000 bytes.
   a new session what its instructions say about the working language, or use
   its own command that lists loaded files. The written block itself is
   A-checked by the snippets in `references/user-level-files.md`, and the
-  snippets are held to 35 fixture cases, must-fail cases included, by
+  snippets are held to 36 fixture cases, must-fail cases included, by
   `tests/test_user_level_snippet.sh`, which A11 runs through `CHECKS`.
-- Facts the docs do not state stay questions, never assumptions: whether
-  `CLAUDE_CONFIG_DIR` moves the user-level `CLAUDE.md`; which global names
+- Facts the docs do not state stay questions, never assumptions: which global names
   Gemini CLI loads when `context.fileName` is set; whether Antigravity honours
   `GEMINI_CLI_HOME`. The skill asks, and the O-check settles each one.
 - An Other runtime's path and loading are user-stated and unverified until
@@ -349,6 +355,9 @@ at 32 KiB in total, and Antigravity cuts a rule file at 24,000 bytes.
   finds the section and a J-check holds its models and routes to the user's
   answers, but no check proves an agent starts the blind reviewer on a real
   decision. The reviewer settings and Round 2 routes are user-stated.
+- Detail ownership is checked as written, not as followed: no check proves an
+  agent stops when a "detail" would loosen a rule. The user's merge approval,
+  on a request that names the rules touched, is the backstop.
 - The single-file edition must be rebuilt manually after any change to
   `SKILL.md` or reference files (`sh scripts/build-single-file.sh`). This is
   no longer only a convention: `dist/` is tracked, and the dist-freshness
@@ -389,6 +398,18 @@ in seconds, and Step 3b re-composes after a failed check.
 | Byte sizes | A | `references/user-level-files.md` 32,358 of 32,768 -- the next change to it needs a split first; `SKILL.md` 30,276 |
 | The block reads right in each runtime's file: no Claude-only setting stated for all, both fallback lines present, "Round" not "tier" | J | author's own context: complete |
 | An agent follows Decision Support on a real decision | J | not checked -- Known Limitations |
+
+---
+
+## Testing Summary -- The Project Decides Its Details (2026-12-19)
+
+| Check | Rung | Result |
+|---|---|---|
+| `tests/test_detail_ownership.sh` | A | 4 passed, 0 failed. Red first, in two stages: `FAIL  entry-file-templates.md has no Who Decides What section`; then, with the section alone, seven more, e.g. `FAIL  memory-template.md lacks: surface to user, except over product details` |
+| `tests/test_elicitation_consumers.sh`, `tests/test_user_level_snippet.sh` | A, O | 8 passed and 35 passed, 0 failed (unchanged) |
+| `sh scripts/check-artifact.sh skills/workspace-workflow-builder` | A | PASS -- A2-A15 ok, A1 skipped (a skill has no `AGENTS.md`) |
+| The documents clause fits each branch's Phase 2 Step 1; no other template line still sends details to the user as conflicts | J | author's own context: one defect found and fixed (PHASE 1, shared by every branch, named the URD and PRD only) |
+| A full workspace generated with the new section, and an agent following it | J | not run -- Known Limitations |
 
 ## Iteration Suggestions
 

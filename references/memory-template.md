@@ -64,7 +64,8 @@ in place. Agents' writable home for rules (instruction files are read-only).*
 
 **Rule maintenance:** update immediately when a rule is declared, identified,
 or corrected. Include brief *Why* when not self-evident. Conflicts with
-instruction files: surface to user.
+instruction files: surface to user, except over product details (entry file,
+"Who Decides What").
 
 <Seed at initialization with the rules applicable to this project's stack.
 Universal starter set: UTF-8-safe editing with post-edit diff inspection; no

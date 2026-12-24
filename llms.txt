@@ -12,7 +12,7 @@
 ## Structure
 
 - references/: Companion files loaded on demand during skill execution
-- tests/: test_user_level_snippet.sh, the validation snippet's fixture suite; test_elicitation_consumers.sh, every question has a reader (both declared in CHECKS)
+- tests/: test_user_level_snippet.sh, the validation snippet's fixture suite; test_elicitation_consumers.sh, every question has a reader; test_detail_ownership.sh, a generated workspace lets the project decide its details (all declared in CHECKS)
 - scripts/: build-single-file.sh, which rebuilds dist/ from SKILL.md and references/
 - dist/: Pre-built single-file distribution for environments without multi-file support
 - README.md: Package overview and prompt design spec, with install steps

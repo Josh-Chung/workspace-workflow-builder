@@ -44,8 +44,8 @@ project of mine?" If not, it belongs in the project's files, not here.
 
 ## Verified Load Facts
 
-Checked against the official docs on 2026-11-24 (Claude Code, Codex) and
-2026-11-25 (Gemini CLI, Antigravity CLI; Gemini CLI also against its source).
+Checked against the official docs on 2026-12-25 (Claude Code, Codex, Antigravity
+rules) and 2026-11-25 (the rest; Gemini CLI also against its source).
 These runtimes change often: re-check when one updates. Items marked *not
 stated* are open questions, and the procedure below asks instead of assuming.
 
@@ -54,17 +54,19 @@ stated* are open questions, and the procedure below asks instead of assuming.
 | Claude Code | Loads `~/.claude/CLAUDE.md` **and** the project's `CLAUDE.md`; all files are concatenated, user-level first. On a contradiction Claude "may pick one arbitrarily" | code.claude.com/docs/en/memory |
 | Claude Code | Strips block-level HTML comments before loading, so the block markers cost no context | same |
 | Claude Code | `/context all` lists the loaded files under "Memory files" | same |
-| Claude Code | Whether `CLAUDE_CONFIG_DIR` moves the user-level `CLAUDE.md`: *not stated* (the settings page lists settings, history and plugins only) | code.claude.com/docs/en/settings |
+| Claude Code | `CLAUDE_CONFIG_DIR` moves the file to `$CLAUDE_CONFIG_DIR/CLAUDE.md` | same |
+| Claude Code | From v2.1.277, reads a project's `AGENTS.md` when no project `CLAUDE.md` or `CLAUDE.local.md` exists there or above; the user-level file does not count | same |
 | Codex | Reads its home folder `$CODEX_HOME` (default `~/.codex`): `AGENTS.override.md` if it exists, else `AGENTS.md`; only the first non-empty file is used | developers.openai.com/codex/guides/agents-md |
 | Codex | Stops adding instruction files once their combined size reaches `project_doc_max_bytes` (32 KiB default); whether the user-level instruction file counts toward it: *not stated* - treat it as counting | same |
 | Codex | Does **not** read `<repo>/.codex/AGENTS.md`: project lookup runs from the project root down to the working directory only | same |
+| Gemini CLI | Replaced by Antigravity CLI for unpaid and Google One users on 2026-06-18 | geminicli.com/docs/cli/gemini-md |
 | Gemini CLI | Loads `~/.gemini/GEMINI.md` first, then the workspace's `GEMINI.md` files; all are concatenated and sent with every prompt | github.com/google-gemini/gemini-cli `docs/cli/gemini-md.md` |
 | Gemini CLI | `GEMINI_CLI_HOME` replaces the home folder, so the file becomes `$GEMINI_CLI_HOME/.gemini/GEMINI.md` | source: `packages/core/src/utils/paths.ts` (`homedir`), `config/storage.ts` |
 | Gemini CLI | `context.fileName` in `settings.json` renames the context file and may list several names; the memory tool writes the **first** name. Whether the global file also loads under the other names: *not stated* | `docs/cli/gemini-md.md`; source `tools/memoryTool.ts` (`getGlobalMemoryFilePath`) |
 | Gemini CLI | Its memory tool saves personal preferences into this same file. Current releases edit it like any file; older ones (read at v0.1.22 and v0.5.5) add facts under `## Gemini Added Memories` and end that section at the next line starting `## ` | `docs/tools/memory.md`; `memoryTool.ts` at those tags |
 | Gemini CLI | `/memory show` prints the full concatenated context. HTML comments stripped, or a size limit: *not stated* | `docs/cli/gemini-md.md` |
 | Antigravity CLI | Reads the **same** `~/.gemini/GEMINI.md`, and also `~/.gemini/AGENTS.md`, `~/.gemini/config/AGENTS.md` and `~/.gemini/config/GEMINI.md`. Rules are cumulative: every file found loads | antigravity.google/docs/rules |
-| Antigravity CLI | Truncates any rule file over 24,000 bytes; global and always-on rules share a 20,000-token budget | same |
+| Antigravity CLI | Truncates any rule file over 24,000 bytes; global and always-on rules share a 20,000-token budget, past which the largest files become pointers | same |
 | Antigravity CLI | `/context` lists the loaded system files by path. A variable that moves `~/.gemini`: *not stated* | antigravity.google/docs/cli/commands/context |
 | Other runtimes | None ship with this skill, and it makes no network request to find them: the user states the path, and only the O-check proves the runtime loads it | - |
 
@@ -87,7 +89,7 @@ Same gate rules as the main bank: one question per turn, concrete options.
 > A) **不需要 / No** *(default; not offered in Mode C)*
 >
 > B) **要，选择一个或多个目标 / Yes - pick one or more targets:**
->    - **Claude:** `~/.claude/CLAUDE.md`
+>    - **Claude:** `~/.claude/CLAUDE.md`, or `$CLAUDE_CONFIG_DIR/CLAUDE.md` when that is set
 >    - **Codex:** `~/.codex/AGENTS.md`, or `$CODEX_HOME/AGENTS.md` when that is set
 >    - **Gemini:** `~/.gemini/GEMINI.md` - Gemini CLI 和 Antigravity CLI 都读取它 *(read by both Gemini CLI and Antigravity CLI)*
 >    - **其他 / Other:** 说出运行时名称和它读取的文件 *(name the runtime and the file it reads)*
@@ -200,7 +202,7 @@ wwb_resolve() {
   for f in "$HOME/.gemini/AGENTS.md" "$HOME/.gemini/config/AGENTS.md" "$HOME/.gemini/config/GEMINI.md"; do
     [ -f "$f" ] && echo "antigravity-also-loads: $f"
   done
-  set -- "$HOME/.claude/CLAUDE.md" "$codex_dir/AGENTS.md" "$gem_dir/GEMINI.md" "$@"
+  set -- "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/CLAUDE.md" "$codex_dir/AGENTS.md" "$gem_dir/GEMINI.md" "$@"
   for f in "$@"; do
     [ -L "$f" ] && echo "symlink: $f"
     if [ -f "$f" ]; then echo "exists: $f ($(wc -c < "$f" | tr -d ' ') bytes)"; else echo "absent: $f"; fi
@@ -472,7 +474,7 @@ wwb_file_cap() {
 | Situation | Action |
 |---|---|
 | `AGENTS.override.md` is non-empty in the Codex home folder | Codex ignores `AGENTS.md` there. Say so, then ask: write the block into `AGENTS.override.md`, or skip Codex. Never write `AGENTS.md` silently |
-| `CLAUDE_CONFIG_DIR` is set | The docs do not state whether the user-level `CLAUDE.md` moves with it. Ask which path to use; the `/context all` O-check settles it |
+| `CLAUDE_CONFIG_DIR` is set | Use `$CLAUDE_CONFIG_DIR/CLAUDE.md` (documented) |
 | `CODEX_HOME` is set | Use `$CODEX_HOME/AGENTS.md` (documented) |
 | Target is a symlink (e.g. a dotfiles manager) | Edit in place through the link; never replace the link with a new file. Name the real path in the diff header |
 | Marker state is not zero pairs or one ordered pair | Stop. Show each marker line with its line number and ask which block to keep. Never guess |

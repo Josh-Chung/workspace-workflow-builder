@@ -291,7 +291,7 @@ after B0, whatever B0 chose.
 | B4 Division of work (multi-agent only) | A (one lead writes); lead follow-up still asked | ask | ask |
 | B5 Agent-Git ownership | B (one agent drafts) | ask | ask |
 | B6 GIT_WORKFLOW scope | A (basic) | B (merge + PR standards) | D (full governance) |
-| B7 Failure strategy | B (pause + ask) | B (pause + ask) | C (human-directed fallback) |
+| B7 Failure strategy | D (find the cause first) | D (find the cause first) | C (human-directed fallback) |
 | B8 Audit | B (lightweight) | C (structured) | D (full audit trail) |
 | B9 Memory cleanup | A (event-driven standard) | C (event-driven + iteration review) | C (event-driven + iteration review) |
 | B10 Rule enforcement | A (all prose-level) | B (mark absolutes); follow-up still asked | C (B + wiring checklist); follow-up still asked |
@@ -469,6 +469,7 @@ Detect if a requested change affects shared content:
 | Memory policy change | All agent files + `MEMORY.md` | Sync all |
 | Git responsibility change | All agent files + `GIT_WORKFLOW.md` | Sync all |
 | Agent-specific change only | Only that agent's file | Update single file |
+| Product detail change (a feature, setting, label or tuned number) | The project's own confirmed documents only | No sync - those documents decide details (entry file, "Who Decides What") |
 | Operational rule change (post-init, by the working agent) | `MEMORY.md` only | No sync - rules live in `MEMORY.md` |
 | Personal defaults change | U1 user-level instruction files, managed block only | Run Mode C (🟠 Home tier); a workspace sync never touches these files |
 
@@ -1347,7 +1348,11 @@ Based on selection, determine which files to generate:
 >    - 主 Agent 失败时，在 `MEMORY.md` 记录失败详情，并向用户发出明确提示，**由用户决定**是否切换到备用 Agent 继续任务。备用 Agent 通过读取 `MEMORY.md` 获取上下文后接手。注意：Agent 之间无法自动切换，切换动作由人类执行。
 >    *(On failure, log details to `MEMORY.md` and alert the user clearly - **the user decides** whether to switch to a backup agent. The backup agent picks up context from `MEMORY.md`. Note: agents cannot switch to each other automatically; the handoff is human-executed.)*
 >
-> D) **自定义回退逻辑 / Custom fallback**
+> D) **先查原因，再决定是否停下 / Find the cause first, stop at real blockers**
+>    - Agent 先查明原因，并在任务范围内尝试其他安全的方法。遇到有意设置的限制、有风险、难以撤销或要花钱的步骤，或者没有你就无法继续时，才停下来询问，并报告它绕过的每个失败。适合大多数项目。
+>    *(The agent finds the cause and tries another safe way within the task. It stops and asks only at a deliberate block, before a step that is risky, hard to undo or costs money, or when it cannot continue without you - and it reports every failure it worked around. Suits most projects.)*
+>
+> E) **自定义回退逻辑 / Custom fallback**
 >    - 请描述你希望的失败处理方式。
 >    *(Please describe your preferred failure handling approach.)*
 
@@ -1662,6 +1667,12 @@ Track B elicitation only. Fabrication prohibited. The **package** is fully
 self-contained (Method Y); each selected entry file carries the whole body, so
 an agent that loads only its own entry file still has every rule.
 
+**Product details stay out of the entry files.** When the user names one during
+elicitation (a feature, setting, label, layout or tuned number), say in the
+plan that PHASE 1 will confirm it in the project's own documents. If one must
+appear, mark it a starting value. Mode B: keep a detail the existing files
+already state, unless the user agrees to move it into a project document.
+
 **Block assembly order -- all seven blocks go into the one shared body:**
 
 | # | Block | Notes |
@@ -1670,7 +1681,7 @@ an agent that loads only its own entry file still has every rule.
 | 2 | Core Operating Rules | Language, knowledge, critical partnership, clarity, truth |
 | 3 | Project Mandates | Pride, functional reality, user agency; + Living Documentation if A1=A |
 | 4 | Behavioral Discipline | 6 rules: BD-1 through BD-6 |
-| 5 | Workflow (two-phase router) | Reference Files, Entry Point Routing, PHASE 1/2 one-liners. One branch per project (by A1). [A1=A ONLY] additions inside Branch S only |
+| 5 | Workflow (two-phase router) | Reference Files, Who Decides What (every project), Entry Point Routing, PHASE 1/2 one-liners. One branch per project (by A1). [A1=A ONLY] additions inside Branch S only |
 | 6 | Change Logging Rule | Injected only when A5=C (between blocks 5 and 7) |
 | 7 | Agent-Specific Configuration | Per-agent: name, role, tools, memory, responsibilities, Git. Plus the Multi-Agent Coordination subsection when B0 selects more than one agent (variant set by B4) |
 
@@ -2124,7 +2135,33 @@ live inside it). Binding obligations:
 
 Instruction files (`CLAUDE.md` / `AGENTS.md` / `GEMINI.md` / `.workflow-references/`)
 are **read-only** to agents. Durable rule changes go to `MEMORY.md`. Surface
-conflicts with instruction files to the user.
+conflicts with instruction files to the user, except over product details,
+which the next section settles.
+
+### Who Decides What
+
+The instruction files (this file, its copies and `.workflow-references/`)
+decide the mandates, the absolute rules (phrased always, never, every time, or
+must), the process, and the test gates with their limits and targets. The
+project's user-confirmed documents (<where this project keeps them -- Branch
+S, E, D or O: `docs/requirements.md` and `docs/PRD.md`; Branch C:
+`docs/style_guide.md`, `docs/content_calendar.md` and each confirmed Content
+Brief; Branch P: the approved design spec in the artifact's `README.md`; an
+existing project: its own documents, by their real paths>) decide the product
+details: features, settings, defaults, labels, layouts, file formats, tuned
+numbers. An edit you make to them counts only once the user confirms it.
+
+- **If a confirmed document differs from a product detail in these files** ->
+  follow the document, and propose no edit here: the detail here is the
+  starting value of a first build. A gate that names a detail checks the
+  confirmed one.
+- **If a change would widen, waive or reinterpret a mandate, an absolute rule,
+  a gate, a limit or a target, or you cannot tell** -> this wins over the rule
+  above: stop and show the user the exact rule text. If they still want the
+  change, propose the new wording; the work is not merged or released until
+  the rule here has changed on the user's explicit instruction.
+- **If you ask for a merge, or hand over finished work** -> say "Rules
+  touched: none", or name them.
 
 ### Entry Point Routing
 
@@ -2210,6 +2247,11 @@ Read `.workflow-references/phase-2-execution.md` and follow steps 1-6.
 
 **Failure:** on tool failure, <derived from B7>. On ambiguity, one clarifying
 question, then wait. On conflicting instructions, surface to user.
+[B7 = D]: replace "<derived from B7>." with "find the cause and try another safe way
+within the task. Stop and ask when the block is deliberate (a denied permission,
+a read-only file), when the next step is risky, hard to undo or costs money, or
+when you cannot continue without the user. Report any failure you worked
+around."
 
 [B8 = B, C or D, AND B2 != D]:
 **Audit:** log decisions to `MEMORY.md -> Decision Memory` with rationale,
@@ -2306,6 +2348,7 @@ enforces it.
 
 | Rule | Section | Enforced by |
 |------|---------|-------------|
+| Project documents decide product details only, never a rule, a gate or a target | Who Decides What | <the mechanism the user named, or `prose-level request`> |
 | <one row per absolute rule in this file, in a few words> | <its section> | <the mechanism the user named in B10's follow-up, as named, or `prose-level request`> |
 
 A `prose-level request` has no guarantee: when its outcome matters, check it
@@ -2362,7 +2405,9 @@ the next. Do not skip, reorder, or combine steps.
 
 4. **Path Selection.**
    - **Path A (Build required):** Create a **Product Requirements Document (PRD)**
-     outlining features, stack, and modules.
+     outlining features, stack, and modules, any rule, gate or target in the
+     entry file it would change (or "Rules touched: none"), and the checks it
+     adds to the test plan.
    - **Path B (Consultation only):** Create a **Solution Document**
      (comprehensive answer or strategy).
 
@@ -2372,6 +2417,8 @@ the next. Do not skip, reorder, or combine steps.
    - Apply the same critical modification mechanism as Step 3.
    - **Path B:** Process ends on final user confirmation.
    - **Path A:** Only after explicit PRD confirmation, transition to PHASE 2.
+     From then on the project's confirmed documents decide the product details
+     (entry file, "Who Decides What").
 ````
 
 ---
@@ -2496,7 +2543,8 @@ in place. Agents' writable home for rules (instruction files are read-only).*
 
 **Rule maintenance:** update immediately when a rule is declared, identified,
 or corrected. Include brief *Why* when not self-evident. Conflicts with
-instruction files: surface to user.
+instruction files: surface to user, except over product details (entry file,
+"Who Decides What").
 
 <Seed at initialization with the rules applicable to this project's stack.
 Universal starter set: UTF-8-safe editing with post-edit diff inspection; no
@@ -4929,6 +4977,7 @@ grep -P '[^\x00-\x7F]' CLAUDE.md AGENTS.md GEMINI.md GIT_WORKFLOW.md \
 
 | Gate | Check | Fix on failure |
 |------|-------|----------------|
+| Detail ownership carried | Every generated entry file has exactly one `### Who Decides What` section, its documents clause names this project's own paths with no `<...>` left, and the sentence on instruction-file conflicts (present when B2 != D) excepts product details | Regenerate the section from `entry-file-templates.md`; take the paths from the generated Phase 2 Step 1, or from the project itself in Mode B |
 | Audit follows B8 | B8 = A: no `**Audit:**` line and no `### Audit Log`. B8 = B: the `**Audit:**` line only (absent when B2 = D). B8 = C: `### Audit Log` with its five-column header. B8 = D: seven columns, and `git check-ignore -q AUDIT_LOG.md` fails (the file is not ignored) | Regenerate the Audit line and section from `entry-file-templates.md` per B8; remove any pattern that ignores `AUDIT_LOG.md` |
 | Enforcement follows B10 | B10 = A: no `## Rule Enforcement`. B10 = B, C or D: the section is present, and every Enforced-by cell is either `prose-level request` or a mechanism named in B10's follow-up -- none other. B10 = C: `docs/rule-enforcement-checklist.md` exists with one row per `prose-level request` row | Regenerate the section from `entry-file-templates.md`; a mechanism the user did not name becomes `prose-level request` |
 
@@ -5346,8 +5395,8 @@ project of mine?" If not, it belongs in the project's files, not here.
 
 ## Verified Load Facts
 
-Checked against the official docs on 2026-11-24 (Claude Code, Codex) and
-2026-11-25 (Gemini CLI, Antigravity CLI; Gemini CLI also against its source).
+Checked against the official docs on 2026-12-25 (Claude Code, Codex, Antigravity
+rules) and 2026-11-25 (the rest; Gemini CLI also against its source).
 These runtimes change often: re-check when one updates. Items marked *not
 stated* are open questions, and the procedure below asks instead of assuming.
 
@@ -5356,17 +5405,19 @@ stated* are open questions, and the procedure below asks instead of assuming.
 | Claude Code | Loads `~/.claude/CLAUDE.md` **and** the project's `CLAUDE.md`; all files are concatenated, user-level first. On a contradiction Claude "may pick one arbitrarily" | code.claude.com/docs/en/memory |
 | Claude Code | Strips block-level HTML comments before loading, so the block markers cost no context | same |
 | Claude Code | `/context all` lists the loaded files under "Memory files" | same |
-| Claude Code | Whether `CLAUDE_CONFIG_DIR` moves the user-level `CLAUDE.md`: *not stated* (the settings page lists settings, history and plugins only) | code.claude.com/docs/en/settings |
+| Claude Code | `CLAUDE_CONFIG_DIR` moves the file to `$CLAUDE_CONFIG_DIR/CLAUDE.md` | same |
+| Claude Code | From v2.1.277, reads a project's `AGENTS.md` when no project `CLAUDE.md` or `CLAUDE.local.md` exists there or above; the user-level file does not count | same |
 | Codex | Reads its home folder `$CODEX_HOME` (default `~/.codex`): `AGENTS.override.md` if it exists, else `AGENTS.md`; only the first non-empty file is used | developers.openai.com/codex/guides/agents-md |
 | Codex | Stops adding instruction files once their combined size reaches `project_doc_max_bytes` (32 KiB default); whether the user-level instruction file counts toward it: *not stated* - treat it as counting | same |
 | Codex | Does **not** read `<repo>/.codex/AGENTS.md`: project lookup runs from the project root down to the working directory only | same |
+| Gemini CLI | Replaced by Antigravity CLI for unpaid and Google One users on 2026-06-18 | geminicli.com/docs/cli/gemini-md |
 | Gemini CLI | Loads `~/.gemini/GEMINI.md` first, then the workspace's `GEMINI.md` files; all are concatenated and sent with every prompt | github.com/google-gemini/gemini-cli `docs/cli/gemini-md.md` |
 | Gemini CLI | `GEMINI_CLI_HOME` replaces the home folder, so the file becomes `$GEMINI_CLI_HOME/.gemini/GEMINI.md` | source: `packages/core/src/utils/paths.ts` (`homedir`), `config/storage.ts` |
 | Gemini CLI | `context.fileName` in `settings.json` renames the context file and may list several names; the memory tool writes the **first** name. Whether the global file also loads under the other names: *not stated* | `docs/cli/gemini-md.md`; source `tools/memoryTool.ts` (`getGlobalMemoryFilePath`) |
 | Gemini CLI | Its memory tool saves personal preferences into this same file. Current releases edit it like any file; older ones (read at v0.1.22 and v0.5.5) add facts under `## Gemini Added Memories` and end that section at the next line starting `## ` | `docs/tools/memory.md`; `memoryTool.ts` at those tags |
 | Gemini CLI | `/memory show` prints the full concatenated context. HTML comments stripped, or a size limit: *not stated* | `docs/cli/gemini-md.md` |
 | Antigravity CLI | Reads the **same** `~/.gemini/GEMINI.md`, and also `~/.gemini/AGENTS.md`, `~/.gemini/config/AGENTS.md` and `~/.gemini/config/GEMINI.md`. Rules are cumulative: every file found loads | antigravity.google/docs/rules |
-| Antigravity CLI | Truncates any rule file over 24,000 bytes; global and always-on rules share a 20,000-token budget | same |
+| Antigravity CLI | Truncates any rule file over 24,000 bytes; global and always-on rules share a 20,000-token budget, past which the largest files become pointers | same |
 | Antigravity CLI | `/context` lists the loaded system files by path. A variable that moves `~/.gemini`: *not stated* | antigravity.google/docs/cli/commands/context |
 | Other runtimes | None ship with this skill, and it makes no network request to find them: the user states the path, and only the O-check proves the runtime loads it | - |
 
@@ -5389,7 +5440,7 @@ Same gate rules as the main bank: one question per turn, concrete options.
 > A) **不需要 / No** *(default; not offered in Mode C)*
 >
 > B) **要，选择一个或多个目标 / Yes - pick one or more targets:**
->    - **Claude:** `~/.claude/CLAUDE.md`
+>    - **Claude:** `~/.claude/CLAUDE.md`, or `$CLAUDE_CONFIG_DIR/CLAUDE.md` when that is set
 >    - **Codex:** `~/.codex/AGENTS.md`, or `$CODEX_HOME/AGENTS.md` when that is set
 >    - **Gemini:** `~/.gemini/GEMINI.md` - Gemini CLI 和 Antigravity CLI 都读取它 *(read by both Gemini CLI and Antigravity CLI)*
 >    - **其他 / Other:** 说出运行时名称和它读取的文件 *(name the runtime and the file it reads)*
@@ -5502,7 +5553,7 @@ wwb_resolve() {
   for f in "$HOME/.gemini/AGENTS.md" "$HOME/.gemini/config/AGENTS.md" "$HOME/.gemini/config/GEMINI.md"; do
     [ -f "$f" ] && echo "antigravity-also-loads: $f"
   done
-  set -- "$HOME/.claude/CLAUDE.md" "$codex_dir/AGENTS.md" "$gem_dir/GEMINI.md" "$@"
+  set -- "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/CLAUDE.md" "$codex_dir/AGENTS.md" "$gem_dir/GEMINI.md" "$@"
   for f in "$@"; do
     [ -L "$f" ] && echo "symlink: $f"
     if [ -f "$f" ]; then echo "exists: $f ($(wc -c < "$f" | tr -d ' ') bytes)"; else echo "absent: $f"; fi
@@ -5774,7 +5825,7 @@ wwb_file_cap() {
 | Situation | Action |
 |---|---|
 | `AGENTS.override.md` is non-empty in the Codex home folder | Codex ignores `AGENTS.md` there. Say so, then ask: write the block into `AGENTS.override.md`, or skip Codex. Never write `AGENTS.md` silently |
-| `CLAUDE_CONFIG_DIR` is set | The docs do not state whether the user-level `CLAUDE.md` moves with it. Ask which path to use; the `/context all` O-check settles it |
+| `CLAUDE_CONFIG_DIR` is set | Use `$CLAUDE_CONFIG_DIR/CLAUDE.md` (documented) |
 | `CODEX_HOME` is set | Use `$CODEX_HOME/AGENTS.md` (documented) |
 | Target is a symlink (e.g. a dotfiles manager) | Edit in place through the link; never replace the link with a new file. Name the real path in the diff header |
 | Marker state is not zero pairs or one ordered pair | Stop. Show each marker line with its line number and ask which block to keep. Never guess |
