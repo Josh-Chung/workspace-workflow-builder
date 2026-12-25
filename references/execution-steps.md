@@ -47,6 +47,7 @@ hardcoded list:
 [OK] Created: <each generated agent file per B0 matrix>
 [OK] Created: README.md
 [OK] Created: .gitignore
+[OK] Created: .gitattributes
 [OK] Created: .github/PULL_REQUEST_TEMPLATE.md
 ([OK] Created: CHANGELOG.md - only if A5 = B or C)
 ```

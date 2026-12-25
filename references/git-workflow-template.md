@@ -66,6 +66,7 @@ Every new repo starts with at least these files:
 ```
 +-- README.md          # Project overview and quick-start
 +-- .gitignore         # Ignore rules (generate via gitignore.io)
++-- .gitattributes     # Line endings: text is LF everywhere
 +-- LICENSE            # Open-source license if applicable
 ```
 
@@ -89,6 +90,30 @@ For Team mode, add:
   signed certs, or local credential dumps.
 - Create the `.gitignore` **before the first commit** so secrets cannot leak
   into history.
+
+**`.gitattributes` rules:**
+
+**If the repository has no `.gitattributes`** -> create it in the project root
+**before the first commit**, together with `.gitignore`:
+
+```
+# Text is LF in every checkout, Windows included; binary files stay untouched.
+* text=auto eol=lf
+```
+
+- **Why:** without it, line endings depend on each person's `core.autocrlf`,
+  which no clone carries. On Windows a checkout can turn text into CRLF, which
+  breaks shell scripts on Linux, changes file hashes and fills diffs with noise.
+- **If the repository tracks `.bat` or `.cmd` files** -> add `*.bat text eol=crlf`
+  and `*.cmd text eol=crlf` below that line; later lines win.
+- **If a `.gitattributes` exists without that line** -> add the line at the top and
+  keep the others (Git LFS writes some).
+- **Check after `git add`:** `git ls-files --eol` shows no `i/crlf` and no `i/mixed`.
+- **If the repository already has commits** -> propose it as a commit of its own:
+  add the file, run `git add --renormalize .`, commit. A checkout made earlier
+  keeps its old endings until git writes each file again; with nothing
+  uncommitted, and on the user's yes, `git rm -r --cached -q .` and then
+  `git reset --hard` do that.
 
 ### A.2 Commit Often, Commit Small
 

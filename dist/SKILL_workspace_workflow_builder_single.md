@@ -1506,6 +1506,7 @@ For each file in the structure, generate a content template:
 
 - `README.md`: Project overview, setup instructions, usage, contributing guide
 - `.gitignore`: Tailored to tech stack (Node, Python, Go, etc.), with AI Agent workflow files excluded from git tracking by default (see rule below)
+- `.gitattributes`: `* text=auto eol=lf`, plus CRLF lines only for tracked `.bat` / `.cmd` files (rules in `GIT_WORKFLOW.md` A.1). If one exists, add the missing line and keep the rest
 - `CODEOWNERS`: Map file paths to responsible teams/individuals
 - `.github/PULL_REQUEST_TEMPLATE.md`: PR description template with checklist
 - CI/CD config skeleton: Based on selected platform (GitHub Actions, GitLab CI, etc.)
@@ -1595,6 +1596,7 @@ Present a structured diff:
 ║ MODIFICATIONS (🟡 Medium Risk - diff shown, confirm req):║
 ║   ~ README.md             (will be restructured)         ║
 ║   ~ .gitignore            (entries will be added)        ║
+║   ~ .gitattributes        (LF line added if missing)     ║
 ╠══════════════════════════════════════════════════════════╣
 ║ DELETIONS (🔴 High Risk - explicit confirm per item):    ║
 ║   - old_scripts/          (deprecated - confirm delete)  ║
@@ -3690,6 +3692,7 @@ Every new repo starts with at least these files:
 ```
 +-- README.md          # Project overview and quick-start
 +-- .gitignore         # Ignore rules (generate via gitignore.io)
++-- .gitattributes     # Line endings: text is LF everywhere
 +-- LICENSE            # Open-source license if applicable
 ```
 
@@ -3713,6 +3716,30 @@ For Team mode, add:
   signed certs, or local credential dumps.
 - Create the `.gitignore` **before the first commit** so secrets cannot leak
   into history.
+
+**`.gitattributes` rules:**
+
+**If the repository has no `.gitattributes`** -> create it in the project root
+**before the first commit**, together with `.gitignore`:
+
+```
+# Text is LF in every checkout, Windows included; binary files stay untouched.
+* text=auto eol=lf
+```
+
+- **Why:** without it, line endings depend on each person's `core.autocrlf`,
+  which no clone carries. On Windows a checkout can turn text into CRLF, which
+  breaks shell scripts on Linux, changes file hashes and fills diffs with noise.
+- **If the repository tracks `.bat` or `.cmd` files** -> add `*.bat text eol=crlf`
+  and `*.cmd text eol=crlf` below that line; later lines win.
+- **If a `.gitattributes` exists without that line** -> add the line at the top and
+  keep the others (Git LFS writes some).
+- **Check after `git add`:** `git ls-files --eol` shows no `i/crlf` and no `i/mixed`.
+- **If the repository already has commits** -> propose it as a commit of its own:
+  add the file, run `git add --renormalize .`, commit. A checkout made earlier
+  keeps its old endings until git writes each file again; with nothing
+  uncommitted, and on the user's yes, `git rm -r --cached -q .` and then
+  `git reset --hard` do that.
 
 ### A.2 Commit Often, Commit Small
 
@@ -4850,6 +4877,7 @@ hardcoded list:
 [OK] Created: <each generated agent file per B0 matrix>
 [OK] Created: README.md
 [OK] Created: .gitignore
+[OK] Created: .gitattributes
 [OK] Created: .github/PULL_REQUEST_TEMPLATE.md
 ([OK] Created: CHANGELOG.md - only if A5 = B or C)
 ```

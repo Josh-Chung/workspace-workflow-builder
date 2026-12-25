@@ -64,6 +64,7 @@ For each file in the structure, generate a content template:
 
 - `README.md`: Project overview, setup instructions, usage, contributing guide
 - `.gitignore`: Tailored to tech stack (Node, Python, Go, etc.), with AI Agent workflow files excluded from git tracking by default (see rule below)
+- `.gitattributes`: `* text=auto eol=lf`, plus CRLF lines only for tracked `.bat` / `.cmd` files (rules in `GIT_WORKFLOW.md` A.1). If one exists, add the missing line and keep the rest
 - `CODEOWNERS`: Map file paths to responsible teams/individuals
 - `.github/PULL_REQUEST_TEMPLATE.md`: PR description template with checklist
 - CI/CD config skeleton: Based on selected platform (GitHub Actions, GitLab CI, etc.)
@@ -153,6 +154,7 @@ Present a structured diff:
 ║ MODIFICATIONS (🟡 Medium Risk - diff shown, confirm req):║
 ║   ~ README.md             (will be restructured)         ║
 ║   ~ .gitignore            (entries will be added)        ║
+║   ~ .gitattributes        (LF line added if missing)     ║
 ╠══════════════════════════════════════════════════════════╣
 ║ DELETIONS (🔴 High Risk - explicit confirm per item):    ║
 ║   - old_scripts/          (deprecated - confirm delete)  ║
