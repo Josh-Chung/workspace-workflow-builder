@@ -315,7 +315,7 @@ re-evaluation trigger in Section E.7 fires.
 | Merging into `main` | Allowed; default to `git merge --no-ff` to preserve branch bubbles | **Forbidden** as a direct push; open PR, wait for green CI, then merge with a merge commit |
 | Push cadence | Push at end of session is enough | Push on every meaningful commit; push continuously while a PR is open |
 | Commit message strictness | Conventional Commits; `scope` optional for ad-hoc commits, but **required** whenever the commit pairs with a `CHANGELOG.md` entry (the changelog header format includes `scope`) | Conventional Commits with **required** `scope` and subject <=72 chars |
-| Deleting a merged branch | Propose the delete after merge-back; delete on approval (still honoring the never-delete list in Section A.7.2) | **Confirm** before delete; only delete branches that were merged via PR |
+| Deleting a merged branch | Delete the local branch without asking, after the check in Section A.7.2 | Same for the local branch, once its PR is merged; **confirm** before deleting it on the remote |
 | Operations touching `main` | Single confirmation prompt | **Hard confirmation** plus a reminder of the branch-protection rules in Section C.2 |
 | Updating from the remote (Section A.9) | Fast-forward a clean branch without confirmation | Same: a fast-forward of local `main` to commits that already passed review needs no confirmation |
 

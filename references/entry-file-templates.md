@@ -323,7 +323,7 @@ Read `.workflow-references/phase-2-execution.md` and follow steps 1-6.
 | Memory | <mode>; R/W `MEMORY.md` <categories>; shared: <yes/no> |
 | Git mode | <Solo / Team>; Conventional Commits; one commit = one logical change |
 | Git ref | Read `.workflow-references/GIT_WORKFLOW.md` before any git operation |
-| Git boundary | Does NOT push, merge, or delete branches without user approval; a fetch and a fast-forward when updating from the remote (`GIT_WORKFLOW.md` `A.9`) are not merges |
+| Git boundary | Does NOT push, merge, or delete branches without user approval, except a merged local branch (`GIT_WORKFLOW.md` `A.7.2`); a fetch and a fast-forward when updating from the remote (`A.9`) are not merges |
 
 **Failure:** on tool failure, <derived from B7>. On ambiguity, one clarifying
 question, then wait. On conflicting instructions, surface to user.

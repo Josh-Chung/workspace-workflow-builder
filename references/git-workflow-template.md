@@ -47,6 +47,9 @@ fast-forward of a clean branch to commits the remote already has, need no
 approval: they lose nothing and create nothing. Report what came in. A rebase
 or a real merge is not a fast-forward and keeps the approval step.
 
+**Exception -- a merged local branch (A.7.2):** deleting it needs no approval, because its
+commits are already in the branch it went into.
+
 ### A.0 Default Branch Name Convention
 
 `main` in this file means the repository's real default branch. Detect it once
@@ -130,8 +133,8 @@ identifiers (no `josh/...`).
 
 ### A.5 Branches Have Short Lives
 
-- A branch exists to deliver **one** logical change. Once merged, propose
-  deleting it; delete on approval.
+- A branch exists to deliver **one** logical change. Once merged, delete the
+  local branch (Section A.7.2).
 - Long-lived feature branches accumulate conflicts. If a branch is older than a
   week, ask the user: ship it, or, if unpushed, bring it up to date (A.9).
 - **If a branch name does not fit the work** -> not pushed: propose
@@ -169,12 +172,14 @@ fix in every mode.
 
 #### A.7.2 Merge Back and Clean Up Branches
 
-- After merging the fix branch into its parent, propose deleting the merged fix
-  branch immediately: `git branch -d fix/name-of-the-bug`; delete on approval.
-- Review merged local branches: `git branch --merged <parent-branch>`.
-- Delete any fully merged intermediate local branches between `main` and the
-  updated parent **if they have no unique unmerged commits left** and are no
-  longer the active working branch.
+**A merged local branch:** after a merge the user approved, delete it without asking if
+`<target>`, the branch it went into, is pushed (or has no remote) and
+`git merge-base --is-ancestor <branch> <target>` exits 0. Use `git branch -d`, never `-D`.
+Run the check first: `-d` alone also deletes a pushed branch that was never merged.
+Report the tip SHA. Ask before deleting any other branch, such as one on the remote.
+
+- Review merged local branches: `git branch --merged <parent-branch>`. The same rule
+  covers the intermediate branches between `main` and the updated parent.
 - **Never delete:**
   - `main`
   - the branch you are currently on
@@ -354,8 +359,8 @@ with the user.
   merges. A pull request uses a merge commit too.
 - **Branch holds "wip" commits** -> before the first push, propose combining them: `git reset --soft $(git merge-base main HEAD)`, then commit again in clear steps. Once pushed, leave them: tidying would need a forced push.
 - **Right after the merge** -> run `git diff --quiet HEAD^2 HEAD`. Exit 0: the files equal the branch already tested. Exit 1: `main` had moved, and two changes can break each other without a conflict -- run the checks again before proposing the push. If they fail, fix it or undo the merge (A.10) first.
-- After merge, propose pushing `main` and deleting the merged branch (see
-  Section A.7.2); both happen on user approval.
+- After merge, propose pushing `main`; once it is pushed, delete the merged local
+  branch (Section A.7.2).
 
 ### B.3 What Solo Mode Deliberately Skips
 
