@@ -92,7 +92,8 @@ For Team mode, add:
 travel with a clone, so every device needs them once. Run the checks silently
 and report what is missing in one message. Each fix changes the user's device:
 name it and act on approval. If the user declines one, record it in `MEMORY.md`
-with the device name and do not ask again on that device.
+with a neutral label, such as "the Windows laptop", and do not ask again on that device.
+Never write the computer's own name: it can contain a person's name.
 
 | Check | Good | Otherwise propose |
 |-------|------|-------------------|

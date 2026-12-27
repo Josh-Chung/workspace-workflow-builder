@@ -257,8 +257,11 @@ to `main`.
 about it before the update. Run for `<branch>`, and for `main` if it is another branch:
 
 ```
-git diff --name-status <branch>...origin/<branch> -- CLAUDE.md AGENTS.md GEMINI.md MEMORY.md GIT_WORKFLOW.md memory .memory .workflow-references .claude .codex .gemini .agents
+git diff --name-status <branch>...origin/<branch> -- CLAUDE.md AGENTS.md GEMINI.md MEMORY.md GIT_WORKFLOW.md memory .memory .workflow-references .claude .codex .gemini .agents .githooks
 ```
+
+Add the folder of this repository's own Git hooks if it is another one, and any file its
+hooks run, such as a script in another folder.
 
 If it prints nothing, say nothing. Otherwise read the diff and tell the user, for each file:
 

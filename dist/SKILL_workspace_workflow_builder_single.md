@@ -3890,8 +3890,11 @@ to `main`.
 about it before the update. Run for `<branch>`, and for `main` if it is another branch:
 
 ```
-git diff --name-status <branch>...origin/<branch> -- CLAUDE.md AGENTS.md GEMINI.md MEMORY.md GIT_WORKFLOW.md memory .memory .workflow-references .claude .codex .gemini .agents
+git diff --name-status <branch>...origin/<branch> -- CLAUDE.md AGENTS.md GEMINI.md MEMORY.md GIT_WORKFLOW.md memory .memory .workflow-references .claude .codex .gemini .agents .githooks
 ```
+
+Add the folder of this repository's own Git hooks if it is another one, and any file its
+hooks run, such as a script in another folder.
 
 If it prints nothing, say nothing. Otherwise read the diff and tell the user, for each file:
 
@@ -6049,7 +6052,8 @@ For Team mode, add:
 travel with a clone, so every device needs them once. Run the checks silently
 and report what is missing in one message. Each fix changes the user's device:
 name it and act on approval. If the user declines one, record it in `MEMORY.md`
-with the device name and do not ask again on that device.
+with a neutral label, such as "the Windows laptop", and do not ask again on that device.
+Never write the computer's own name: it can contain a person's name.
 
 | Check | Good | Otherwise propose |
 |-------|------|-------------------|
