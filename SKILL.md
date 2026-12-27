@@ -67,7 +67,7 @@ Rules).
 | Phase 4, only when A5 = C | `references/change-logging-template.md` (Appendix H) |
 | Phase 4, Category B Phase 2 branches -- index, then **one** branch file | `references/phase-2-branch-templates.md` (Appendix I) |
 | Phase 4, the selected branch only | `references/phase-2-branch-<s/e/p/d/c/o>.md` (Appendices J-O) |
-| Phase 4, Category B git workflow | `references/git-workflow-template.md` (Appendix P) |
+| Phase 4, Category B git workflow | `references/git-workflow-template.md` (Appendix P), then its two companions: `references/git-setup-template.md` (Appendix W) and `references/git-recovery-template.md` (Appendix X) |
 | Phase 4, Team mode only | `references/git-workflow-team.md` (Appendix Q) |
 | Phase 4, when the project's deliverables include visual output | `references/visual-presentation.md` (Appendix R) |
 | Phase 4, when any of that output is a press file (a PDF handed to a print shop) | `references/print-output.md` (Appendix T) as well |
@@ -286,7 +286,7 @@ after B0, whatever B0 chose.
 | A3 CI/CD | A (none) | B (GitHub Actions) | ask (platform confirmation) |
 | A4 Branch strategy | A (GitHub Flow) | A (GitHub Flow) | B (Git Flow) |
 | A5 Changelog | A (none) | B (manual) | C (agent-maintained) |
-| A6 Agent file tracking | A (exclude) | C (track `GIT_WORKFLOW.md` only) | C (track `GIT_WORKFLOW.md` only) |
+| A6 Agent file tracking | B (track all) | B (track all) | B (track all) |
 | B2 Memory strategy | C (hybrid) | C (hybrid) | B (persistent) |
 | B3 Memory categories | A (basic 4: three memories + operational rules) | B (A + shared) | C (A + shared + private) |
 | B4 Division of work (multi-agent only) | A (one lead writes); lead follow-up still asked | ask | ask |
@@ -373,7 +373,8 @@ The plan document contains two categories of deliverables (three when U1 != A):
   matrix. Read `references/agent-file-templates.md` for the assembly rules,
   shared blocks, and core templates; `references/phase-2-branch-templates.md`
   for the branch-specific Phase 2 template (select one by A1);
-  `references/git-workflow-template.md` for the GIT_WORKFLOW.md template.
+  `references/git-workflow-template.md` for the GIT_WORKFLOW.md template, with
+  `git-setup-template.md` and `git-recovery-template.md` for its two companions.
   Generated files must be fully self-contained (Method Y) - the source
   templates are stored DRY, but every generated file receives complete copies
   of all shared blocks.
@@ -407,6 +408,7 @@ After generating the full plan document, display:
 ║   🤖 GEMINI.md    ✅ Ready                                  ║
 ║   🧠 MEMORY.md    ✅ Ready                                  ║
 ║   🌿 GIT_WORKFLOW.md  ✅ Ready                              ║
+║      + git-setup.md, git-recovery.md  ✅ Ready              ║
 ╠═════════════════════════════════════════════════════════════╣
 ║ Category C Files (home folder - only when U1 != A):         ║
 ║   👤 <each U1 target path>  ➕ personal-defaults block      ║

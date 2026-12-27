@@ -176,6 +176,8 @@ Scratch work never outlives the task that created it.
 | `.workflow-references/phase-1-discovery.md` | PHASE 1 procedure (steps 1-5) | Entering PHASE 1 |
 | `.workflow-references/phase-2-execution.md` | PHASE 2 procedure (steps 1-6) | Entering PHASE 2 |
 | `.workflow-references/GIT_WORKFLOW.md` | Git workflow, branching, commit, merge conventions | Before any git operation; session start (update from the remote, `A.9`) |
+| `.workflow-references/git-setup.md` | New-repository files, the settings and hooks each device needs once, protecting `main` | Repo init (`A.1`), a failed per-device check, or a remote first connected |
+| `.workflow-references/git-recovery.md` | Undo, lost work, leaked secrets, the forced push | Before undoing anything; a secret was committed |
 [A1-visual = A ONLY -- the project's deliverables include visual output (UI, charts, diagrams, slides, documents with figures, print pieces). Copy `visual-presentation.md` into the generated `.workflow-references/` alongside this row.]
 | `.workflow-references/visual-presentation.md` | Direction rules (proposals before building, named house-style defaults avoided), token rules (every value a named token, role-based naming, one restricted value set per dimension), color rules (Morandi default, main-color extraction, base-color budget), structure rules (hierarchy, spacing, alignment, type scale) and categorized display rules | Before producing any visual output |
 [A1-visual = A, and its press-file follow-up = A, ONLY -- a deliverable is a press file (a PDF handed to a print shop). Copy `print-output.md` into the generated `.workflow-references/` alongside this row.]

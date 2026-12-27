@@ -47,9 +47,11 @@ automated testing, feature flags for incomplete work.>
 
 ### C.2 Branch Protection on `main`
 
-Configure in **Settings -> Branches -> Branch protection rule**: require PR,
-require 1 approval, require status checks, require up-to-date, disallow
-bypass. Enable **before** inviting second contributor.
+Configure in **Settings -> Rules -> Rulesets**: restrict deletions, block force pushes, require a PR, require 1 approval and dismiss stale approvals when new commits are pushed, require status checks, require up-to-date branches, and leave the bypass list empty.
+Enable **before** inviting second contributor. A private repository on GitHub Free
+has no rulesets: recommend a paid plan, because hooks do not cover every
+contributor's machine; until then, use the guards in
+`git-setup.md`, "Protecting `main`".
 
 [B6 >= B ONLY]:
 
@@ -59,7 +61,7 @@ bypass. Enable **before** inviting second contributor.
 
 ```
 Create PR -> CI runs automatically -> Assign reviewer ->
-Code review -> Address comments -> Approval -> Squash and Merge -> Delete branch
+Code review -> Address comments -> Approval -> Merge commit -> Delete branch
 ```
 
 #### Core PR rules
@@ -68,10 +70,17 @@ Code review -> Address comments -> Approval -> Squash and Merge -> Delete branch
   review poorly and merge dangerously.
 - The PR title follows the same Conventional Commits format as commits
   (Section A.3).
-- At least **1 approving review** before merge. Move to 2 once the team grows
+- Before proposing the PR, give the review (Section A.11). In the description, say
+  why, what was rejected, and what is uncertain; copy lasting reasons into a
+  commit message or a file, because PR comments stay on the platform.
+- At least **1 approving review** from a person before merge; an AI review can add
+  findings, but does not count as the approval. Move to 2 once the team grows
   past 4 contributors.
-- Default merge strategy: **Squash and Merge**. This keeps `main` history
-  one-commit-per-PR - easy to read, easy to revert.
+- Merge method: **merge commit** (`gh pr merge <n> --merge`). Every commit stays,
+  `git log --first-parent` shows one entry per PR, and the merge can be undone
+  as one unit. One method per project: if the project declares squash or rebase,
+  follow it.
+- **Branch holds "wip" commits** -> before the first push, propose combining them: `git reset --soft $(git merge-base main HEAD)`, then commit again in clear steps. Once pushed, leave them: tidying would need a forced push.
 - Never merge your own PR without review unless the repo has an explicit
   "trivial-docs-self-merge" carve-out and the PR meets it.
 
@@ -81,7 +90,7 @@ Put this at `.github/PULL_REQUEST_TEMPLATE.md`:
 
 ```markdown
 ## Summary
-<!-- What does this PR do? -->
+<!-- What problem does this solve, and how? What was tried and rejected? What is uncertain? -->
 
 ## Type of change
 - [ ] feat
@@ -303,7 +312,7 @@ re-evaluation trigger in Section E.7 fires.
 | Operation | Solo behavior | Team behavior |
 |-----------|--------------|---------------|
 | Bug fix | `git checkout -b fix/<name>` -> fix -> merge back to parent (per Section A.7) | Same branch creation, but the fix lands via **PR**, not direct merge |
-| Merging into `main` | Allowed; default to `git merge --no-ff` to preserve branch bubbles | **Forbidden** as a direct push; open PR, wait for green CI, then Squash and Merge |
+| Merging into `main` | Allowed; default to `git merge --no-ff` to preserve branch bubbles | **Forbidden** as a direct push; open PR, wait for green CI, then merge with a merge commit |
 | Push cadence | Push at end of session is enough | Push on every meaningful commit; push continuously while a PR is open |
 | Commit message strictness | Conventional Commits; `scope` optional for ad-hoc commits, but **required** whenever the commit pairs with a `CHANGELOG.md` entry (the changelog header format includes `scope`) | Conventional Commits with **required** `scope` and subject <=72 chars |
 | Deleting a merged branch | Propose the delete after merge-back; delete on approval (still honoring the never-delete list in Section A.7.2) | **Confirm** before delete; only delete branches that were merged via PR |

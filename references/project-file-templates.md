@@ -51,7 +51,9 @@ Present as an annotated tree:
 ├── .workflow-references/        # Companion files loaded on demand
 │   ├── phase-1-discovery.md    # PHASE 1 procedure
 │   ├── phase-2-execution.md    # PHASE 2 procedure
-│   └── GIT_WORKFLOW.md         # Git workflow standards
+│   ├── GIT_WORKFLOW.md         # Git workflow standards
+│   ├── git-setup.md            # New-repository files, per-device hooks, protecting main
+│   └── git-recovery.md         # Undo, lost work, leaked secrets
 └── README.md               # Project overview and onboarding guide
 ```
 
@@ -63,8 +65,8 @@ Present as an annotated tree:
 For each file in the structure, generate a content template:
 
 - `README.md`: Project overview, setup instructions, usage, contributing guide
-- `.gitignore`: Tailored to tech stack (Node, Python, Go, etc.), with AI Agent workflow files excluded from git tracking by default (see rule below)
-- `.gitattributes`: `* text=auto eol=lf`, plus CRLF lines only for tracked `.bat` / `.cmd` files (rules in `GIT_WORKFLOW.md` A.1). If one exists, add the missing line and keep the rest
+- `.gitignore`: Tailored to tech stack (Node, Python, Go, etc.), with AI Agent workflow files tracked, not ignored, by default (see rule below)
+- `.gitattributes`: `* text=auto eol=lf`, plus CRLF lines only for tracked `.bat` / `.cmd` files (rules in `git-setup.md` A.1). If one exists, add the missing line and keep the rest
 - `CODEOWNERS`: Map file paths to responsible teams/individuals
 - `.github/PULL_REQUEST_TEMPLATE.md`: PR description template with checklist
 - CI/CD config skeleton: Based on selected platform (GitHub Actions, GitLab CI, etc.)
@@ -75,14 +77,14 @@ For each file in the structure, generate a content template:
   project name, one-line description, key entry points, and links to docs.
   Generated during Phase 4; updated when project structure changes.
 
-**AI Agent Workflow Files - Git Tracking Policy (Default: excluded)**
+**AI Agent Workflow Files - Git Tracking Policy (Default: tracked)**
 
-Default `.gitignore` excludes: `CLAUDE.md`, `AGENTS.md`, `GEMINI.md`,
-`MEMORY.md`, `.workflow-references/`, `CHANGELOG.md`, and `AUDIT_LOG.md` when
-B8 = C. When B8 = D, `AUDIT_LOG.md` is never excluded, whatever A6 says: a
+By default all of them are committed and none is in `.gitignore`. Only A6 = A
+excludes them: `CLAUDE.md`, `AGENTS.md`, `GEMINI.md`, `MEMORY.md`,
+`.workflow-references/`, `CHANGELOG.md`, and `AUDIT_LOG.md` when B8 = C. When B8 = D, `AUDIT_LOG.md` is never excluded, whatever A6 says: a
 full audit trail depends on git history.
 
-**Opt-in:** resolved by question **A6** in elicitation. Apply A6 selection;
+**Opt-out:** resolved by question **A6** in elicitation. Apply A6 selection;
 do not re-ask.
 
 **`CHANGELOG.md` Initialization Template** *(A5 = B or C, file absent)*:

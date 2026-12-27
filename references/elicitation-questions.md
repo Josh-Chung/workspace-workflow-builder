@@ -264,22 +264,21 @@ If A (Software Development), also ask:
 > **AI Agent 工作流文件是否纳入 git 追踪？ / Should AI Agent workflow files be tracked by git?**
 >
 > 默认情况下，`CLAUDE.md`、`AGENTS.md`、`GEMINI.md`、`MEMORY.md`、`GIT_WORKFLOW.md`
-> 等文件**不会**提交到 git 仓库（已加入 `.gitignore`）。这些文件包含 AI 行为配置和团队操作规范，
-> 通常属于本地或团队内部约定，不适合与源代码一起版本化。
+> 等文件**会**提交到 git 仓库，这样每台设备、每位成员都使用同一套规则，规则的改动也有历史记录。
+> 如果仓库是公开的，任何人都能读到这些文件：首次提交前请检查 `MEMORY.md` 是否含有私人信息。
 >
-> *(By default, Agent workflow files are added to `.gitignore` and not committed.
-> They contain AI behavioral config and team conventions that are typically
-> local or internal - not appropriate to version alongside source code.)*
+> *(By default, Agent workflow files are committed, so every device and teammate
+> works from the same rules and every rule change has a history. In a public
+> repository everyone can read them: check `MEMORY.md` for private information
+> before the first commit.)*
 >
-> A) **不追踪（默认推荐）/ Exclude from git (default, recommended)**
->    - 文件保留在本地，加入 `.gitignore`，不出现在 `git log` 或远程仓库中。
->    *(Files stay local, added to `.gitignore` - never appear in `git log` or remote repo.)*
+> A) **不追踪 / Exclude from git**
+>    - 文件保留在本地，加入 `.gitignore`，不出现在 `git log` 或远程仓库中。其他设备不会得到这些文件。
+>    *(Files stay local, added to `.gitignore` - never appear in `git log` or remote repo, and other devices do not get them.)*
 >
-> B) **追踪全部 / Track all**
->    - 所有 Agent 工作流文件纳入 git 追踪，与源代码一同提交和版本化。适合希望团队共享
->    同一套 AI 工作流配置的场景。
->    *(All Agent workflow files are tracked, committed, and versioned alongside source code.
->    Suitable when the team wants to share a unified AI workflow config.)*
+> B) **追踪全部（默认推荐）/ Track all (default, recommended)**
+>    - 所有 Agent 工作流文件纳入 git 追踪，与源代码一同提交和版本化。
+>    *(All Agent workflow files are tracked, committed, and versioned alongside source code.)*
 >
 > C) **选择性追踪 / Selective tracking**
 >    - 指定哪些文件纳入追踪，哪些排除。例如：`GIT_WORKFLOW.md` 追踪（团队共享），

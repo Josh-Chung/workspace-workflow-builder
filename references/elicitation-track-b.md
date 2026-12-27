@@ -48,7 +48,7 @@ Based on selection, determine which files to generate:
 | Claude + Codex | `CLAUDE.md` + `AGENTS.md`, identical |
 | Gemini + Codex | `GEMINI.md` + `AGENTS.md`, identical |
 | Claude + Gemini + Codex | `CLAUDE.md` + `AGENTS.md` + `GEMINI.md`, identical |
-| Any combination | `MEMORY.md`, `GIT_WORKFLOW.md` (always generated) |
+| Any combination | `MEMORY.md`, `GIT_WORKFLOW.md` with `git-setup.md` and `git-recovery.md` (always generated) |
 
 > **Note on the copies:** every selected agent gets its own native filename, and
 > every one of those files carries the same body, byte for byte. No entry file
@@ -209,7 +209,7 @@ Based on selection, determine which files to generate:
 >    · **分支命名规则 Branch naming**：规定分支名的格式，例如 `feature/user-auth`、`fix/api-timeout`。*(Rules for branch name format, e.g. `feature/user-auth`, `fix/api-timeout`.)*
 >
 > B) **A + 合并策略与 PR 规范 / A + merge strategy + PR standards**
->    · **Squash merge（压缩合并）**：将一个功能分支的所有零散提交压缩成一个干净的提交再合并，保持主分支历史整洁。*(Squashes all commits from a feature branch into one clean commit before merging - keeps main branch history tidy.)*
+>    · **合并方式 Merge method**：默认用 merge commit（合并提交），保留每个提交，也能一次撤销整个合并；如果项目想要每个 PR 只留一个提交，可以改用 squash merge（压缩合并）。一个项目只用一种。*(Default: a merge commit, which keeps every commit and can be undone as one unit. A project that wants one commit per PR can choose squash merge instead. One method per project.)*
 >    · **PR 规范**：PR 标题格式、描述模板、必填检查项等。*(PR title format, description template, required checklist items, etc.)*
 >
 > C) **B + 代码归属与分支保护 / B + CODEOWNERS + branch protection**

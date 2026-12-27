@@ -89,6 +89,8 @@ skills/workspace-workflow-builder/
 |   +-- phase-2-branch-s|e|p|d|c|o.md # Appendices J-O: one PHASE 2 branch each
 |   +-- git-workflow-template.md      # Appendix P: GIT_WORKFLOW.md Shared Core + Solo
 |   +-- git-workflow-team.md          # Appendix Q: GIT_WORKFLOW.md Part C Team mode
+|   +-- git-setup-template.md         # Appendix W: git-setup.md (repo files, device hooks)
+|   +-- git-recovery-template.md      # Appendix X: git-recovery.md (undo, leaked secrets)
 |   +-- visual-presentation.md        # Appendix R: token + color + structure + display rules
 |   +-- execution-steps.md            # Appendix S: Phase 5 steps + command quick reference
 |   +-- print-output.md               # Appendix T: press-file font type, outlining, preflight
@@ -119,7 +121,7 @@ skills/workspace-workflow-builder/
 | Phase 4, when `MEMORY.md` is generated | `references/memory-template.md` |
 | Phase 4, only when A5 = C | `references/change-logging-template.md` |
 | Phase 4, Category B Phase 2 branches | `references/phase-2-branch-templates.md`, then one `phase-2-branch-<x>.md` |
-| Phase 4, Category B git workflow | `references/git-workflow-template.md` (+ `git-workflow-team.md` for Team mode) |
+| Phase 4, Category B git workflow | `references/git-workflow-template.md`, `git-setup-template.md`, `git-recovery-template.md` (+ `git-workflow-team.md` for Team mode) |
 | Phase 4, when the project's deliverables include visual output | `references/visual-presentation.md` |
 | Phase 4, when any of that output is a press file (a PDF handed to a print shop) | `references/print-output.md` as well |
 | Phase 5 entry | `references/execution-steps.md` |
@@ -158,7 +160,7 @@ option produces what it promises stays a J-check.
 | A3 | CI/CD platform | None / GitHub Actions / Other / Undecided |
 | A4 | Branch strategy | GitHub Flow / Git Flow / Trunk-based / Custom |
 | A5 | Change logging | None / Manual / Agent-maintained |
-| A6 | Agent file tracking | Exclude from git / Track all / Selective |
+| A6 | Agent file tracking | Exclude from git / Track all (default) / Selective |
 
 ### Track B -- Agent Architecture
 

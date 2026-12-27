@@ -67,7 +67,7 @@ Rules).
 | Phase 4, only when A5 = C | `references/change-logging-template.md` (Appendix H) |
 | Phase 4, Category B Phase 2 branches -- index, then **one** branch file | `references/phase-2-branch-templates.md` (Appendix I) |
 | Phase 4, the selected branch only | `references/phase-2-branch-<s/e/p/d/c/o>.md` (Appendices J-O) |
-| Phase 4, Category B git workflow | `references/git-workflow-template.md` (Appendix P) |
+| Phase 4, Category B git workflow | `references/git-workflow-template.md` (Appendix P), then its two companions: `references/git-setup-template.md` (Appendix W) and `references/git-recovery-template.md` (Appendix X) |
 | Phase 4, Team mode only | `references/git-workflow-team.md` (Appendix Q) |
 | Phase 4, when the project's deliverables include visual output | `references/visual-presentation.md` (Appendix R) |
 | Phase 4, when any of that output is a press file (a PDF handed to a print shop) | `references/print-output.md` (Appendix T) as well |
@@ -286,7 +286,7 @@ after B0, whatever B0 chose.
 | A3 CI/CD | A (none) | B (GitHub Actions) | ask (platform confirmation) |
 | A4 Branch strategy | A (GitHub Flow) | A (GitHub Flow) | B (Git Flow) |
 | A5 Changelog | A (none) | B (manual) | C (agent-maintained) |
-| A6 Agent file tracking | A (exclude) | C (track `GIT_WORKFLOW.md` only) | C (track `GIT_WORKFLOW.md` only) |
+| A6 Agent file tracking | B (track all) | B (track all) | B (track all) |
 | B2 Memory strategy | C (hybrid) | C (hybrid) | B (persistent) |
 | B3 Memory categories | A (basic 4: three memories + operational rules) | B (A + shared) | C (A + shared + private) |
 | B4 Division of work (multi-agent only) | A (one lead writes); lead follow-up still asked | ask | ask |
@@ -373,7 +373,8 @@ The plan document contains two categories of deliverables (three when U1 != A):
   matrix. Read `references/agent-file-templates.md` for the assembly rules,
   shared blocks, and core templates; `references/phase-2-branch-templates.md`
   for the branch-specific Phase 2 template (select one by A1);
-  `references/git-workflow-template.md` for the GIT_WORKFLOW.md template.
+  `references/git-workflow-template.md` for the GIT_WORKFLOW.md template, with
+  `git-setup-template.md` and `git-recovery-template.md` for its two companions.
   Generated files must be fully self-contained (Method Y) - the source
   templates are stored DRY, but every generated file receives complete copies
   of all shared blocks.
@@ -407,6 +408,7 @@ After generating the full plan document, display:
 ║   🤖 GEMINI.md    ✅ Ready                                  ║
 ║   🧠 MEMORY.md    ✅ Ready                                  ║
 ║   🌿 GIT_WORKFLOW.md  ✅ Ready                              ║
+║      + git-setup.md, git-recovery.md  ✅ Ready              ║
 ╠═════════════════════════════════════════════════════════════╣
 ║ Category C Files (home folder - only when U1 != A):         ║
 ║   👤 <each U1 target path>  ➕ personal-defaults block      ║
@@ -1067,22 +1069,21 @@ If A (Software Development), also ask:
 > **AI Agent 工作流文件是否纳入 git 追踪？ / Should AI Agent workflow files be tracked by git?**
 >
 > 默认情况下，`CLAUDE.md`、`AGENTS.md`、`GEMINI.md`、`MEMORY.md`、`GIT_WORKFLOW.md`
-> 等文件**不会**提交到 git 仓库（已加入 `.gitignore`）。这些文件包含 AI 行为配置和团队操作规范，
-> 通常属于本地或团队内部约定，不适合与源代码一起版本化。
+> 等文件**会**提交到 git 仓库，这样每台设备、每位成员都使用同一套规则，规则的改动也有历史记录。
+> 如果仓库是公开的，任何人都能读到这些文件：首次提交前请检查 `MEMORY.md` 是否含有私人信息。
 >
-> *(By default, Agent workflow files are added to `.gitignore` and not committed.
-> They contain AI behavioral config and team conventions that are typically
-> local or internal - not appropriate to version alongside source code.)*
+> *(By default, Agent workflow files are committed, so every device and teammate
+> works from the same rules and every rule change has a history. In a public
+> repository everyone can read them: check `MEMORY.md` for private information
+> before the first commit.)*
 >
-> A) **不追踪（默认推荐）/ Exclude from git (default, recommended)**
->    - 文件保留在本地，加入 `.gitignore`，不出现在 `git log` 或远程仓库中。
->    *(Files stay local, added to `.gitignore` - never appear in `git log` or remote repo.)*
+> A) **不追踪 / Exclude from git**
+>    - 文件保留在本地，加入 `.gitignore`，不出现在 `git log` 或远程仓库中。其他设备不会得到这些文件。
+>    *(Files stay local, added to `.gitignore` - never appear in `git log` or remote repo, and other devices do not get them.)*
 >
-> B) **追踪全部 / Track all**
->    - 所有 Agent 工作流文件纳入 git 追踪，与源代码一同提交和版本化。适合希望团队共享
->    同一套 AI 工作流配置的场景。
->    *(All Agent workflow files are tracked, committed, and versioned alongside source code.
->    Suitable when the team wants to share a unified AI workflow config.)*
+> B) **追踪全部（默认推荐）/ Track all (default, recommended)**
+>    - 所有 Agent 工作流文件纳入 git 追踪，与源代码一同提交和版本化。
+>    *(All Agent workflow files are tracked, committed, and versioned alongside source code.)*
 >
 > C) **选择性追踪 / Selective tracking**
 >    - 指定哪些文件纳入追踪，哪些排除。例如：`GIT_WORKFLOW.md` 追踪（团队共享），
@@ -1153,7 +1154,7 @@ Based on selection, determine which files to generate:
 | Claude + Codex | `CLAUDE.md` + `AGENTS.md`, identical |
 | Gemini + Codex | `GEMINI.md` + `AGENTS.md`, identical |
 | Claude + Gemini + Codex | `CLAUDE.md` + `AGENTS.md` + `GEMINI.md`, identical |
-| Any combination | `MEMORY.md`, `GIT_WORKFLOW.md` (always generated) |
+| Any combination | `MEMORY.md`, `GIT_WORKFLOW.md` with `git-setup.md` and `git-recovery.md` (always generated) |
 
 > **Note on the copies:** every selected agent gets its own native filename, and
 > every one of those files carries the same body, byte for byte. No entry file
@@ -1314,7 +1315,7 @@ Based on selection, determine which files to generate:
 >    · **分支命名规则 Branch naming**：规定分支名的格式，例如 `feature/user-auth`、`fix/api-timeout`。*(Rules for branch name format, e.g. `feature/user-auth`, `fix/api-timeout`.)*
 >
 > B) **A + 合并策略与 PR 规范 / A + merge strategy + PR standards**
->    · **Squash merge（压缩合并）**：将一个功能分支的所有零散提交压缩成一个干净的提交再合并，保持主分支历史整洁。*(Squashes all commits from a feature branch into one clean commit before merging - keeps main branch history tidy.)*
+>    · **合并方式 Merge method**：默认用 merge commit（合并提交），保留每个提交，也能一次撤销整个合并；如果项目想要每个 PR 只留一个提交，可以改用 squash merge（压缩合并）。一个项目只用一种。*(Default: a merge commit, which keeps every commit and can be undone as one unit. A project that wants one commit per PR can choose squash merge instead. One method per project.)*
 >    · **PR 规范**：PR 标题格式、描述模板、必填检查项等。*(PR title format, description template, required checklist items, etc.)*
 >
 > C) **B + 代码归属与分支保护 / B + CODEOWNERS + branch protection**
@@ -1493,7 +1494,9 @@ Present as an annotated tree:
 ├── .workflow-references/        # Companion files loaded on demand
 │   ├── phase-1-discovery.md    # PHASE 1 procedure
 │   ├── phase-2-execution.md    # PHASE 2 procedure
-│   └── GIT_WORKFLOW.md         # Git workflow standards
+│   ├── GIT_WORKFLOW.md         # Git workflow standards
+│   ├── git-setup.md            # New-repository files, per-device hooks, protecting main
+│   └── git-recovery.md         # Undo, lost work, leaked secrets
 └── README.md               # Project overview and onboarding guide
 ```
 
@@ -1505,8 +1508,8 @@ Present as an annotated tree:
 For each file in the structure, generate a content template:
 
 - `README.md`: Project overview, setup instructions, usage, contributing guide
-- `.gitignore`: Tailored to tech stack (Node, Python, Go, etc.), with AI Agent workflow files excluded from git tracking by default (see rule below)
-- `.gitattributes`: `* text=auto eol=lf`, plus CRLF lines only for tracked `.bat` / `.cmd` files (rules in `GIT_WORKFLOW.md` A.1). If one exists, add the missing line and keep the rest
+- `.gitignore`: Tailored to tech stack (Node, Python, Go, etc.), with AI Agent workflow files tracked, not ignored, by default (see rule below)
+- `.gitattributes`: `* text=auto eol=lf`, plus CRLF lines only for tracked `.bat` / `.cmd` files (rules in `git-setup.md` A.1). If one exists, add the missing line and keep the rest
 - `CODEOWNERS`: Map file paths to responsible teams/individuals
 - `.github/PULL_REQUEST_TEMPLATE.md`: PR description template with checklist
 - CI/CD config skeleton: Based on selected platform (GitHub Actions, GitLab CI, etc.)
@@ -1517,14 +1520,14 @@ For each file in the structure, generate a content template:
   project name, one-line description, key entry points, and links to docs.
   Generated during Phase 4; updated when project structure changes.
 
-**AI Agent Workflow Files - Git Tracking Policy (Default: excluded)**
+**AI Agent Workflow Files - Git Tracking Policy (Default: tracked)**
 
-Default `.gitignore` excludes: `CLAUDE.md`, `AGENTS.md`, `GEMINI.md`,
-`MEMORY.md`, `.workflow-references/`, `CHANGELOG.md`, and `AUDIT_LOG.md` when
-B8 = C. When B8 = D, `AUDIT_LOG.md` is never excluded, whatever A6 says: a
+By default all of them are committed and none is in `.gitignore`. Only A6 = A
+excludes them: `CLAUDE.md`, `AGENTS.md`, `GEMINI.md`, `MEMORY.md`,
+`.workflow-references/`, `CHANGELOG.md`, and `AUDIT_LOG.md` when B8 = C. When B8 = D, `AUDIT_LOG.md` is never excluded, whatever A6 says: a
 full audit trail depends on git history.
 
-**Opt-in:** resolved by question **A6** in elicitation. Apply A6 selection;
+**Opt-out:** resolved by question **A6** in elicitation. Apply A6 selection;
 do not re-ask.
 
 **`CHANGELOG.md` Initialization Template** *(A5 = B or C, file absent)*:
@@ -1656,6 +1659,8 @@ tags: [templates, agent-files, generation, category-b, method-y]
   `phase-2-branch-<s/e/p/d/c/o>.md` files (read exactly one)
 - `git-workflow-template.md` -- `.workflow-references/GIT_WORKFLOW.md` template
   (Shared Core + Solo mode); `git-workflow-team.md` for Team mode
+- `git-setup-template.md`, `git-recovery-template.md` -- its two companions,
+  always generated beside it
 - `visual-presentation.md` -- direction, token, color, structure and
   categorized display rules (only when A1-visual = A: the deliverables include visual output)
 - `print-output.md` -- press-file font type, outlining, and preflight rules
@@ -2101,6 +2106,8 @@ Scratch work never outlives the task that created it.
 | `.workflow-references/phase-1-discovery.md` | PHASE 1 procedure (steps 1-5) | Entering PHASE 1 |
 | `.workflow-references/phase-2-execution.md` | PHASE 2 procedure (steps 1-6) | Entering PHASE 2 |
 | `.workflow-references/GIT_WORKFLOW.md` | Git workflow, branching, commit, merge conventions | Before any git operation; session start (update from the remote, `A.9`) |
+| `.workflow-references/git-setup.md` | New-repository files, the settings and hooks each device needs once, protecting `main` | Repo init (`A.1`), a failed per-device check, or a remote first connected |
+| `.workflow-references/git-recovery.md` | Undo, lost work, leaked secrets, the forced push | Before undoing anything; a secret was committed |
 [A1-visual = A ONLY -- the project's deliverables include visual output (UI, charts, diagrams, slides, documents with figures, print pieces). Copy `visual-presentation.md` into the generated `.workflow-references/` alongside this row.]
 | `.workflow-references/visual-presentation.md` | Direction rules (proposals before building, named house-style defaults avoided), token rules (every value a named token, role-based naming, one restricted value set per dimension), color rules (Morandi default, main-color extraction, base-color budget), structure rules (hierarchy, spacing, alignment, type scale) and categorized display rules | Before producing any visual output |
 [A1-visual = A, and its press-file follow-up = A, ONLY -- a deliverable is a press file (a PDF handed to a print shop). Copy `print-output.md` into the generated `.workflow-references/` alongside this row.]
@@ -3639,7 +3646,12 @@ tags: [templates, git-workflow, generation, category-b]
 > within the project. It mirrors the dual-track (Solo + Team) structure.
 > Part A (Shared Core) is always included. Parts B-E are conditionally
 > included based on elicitation variables A2, A3, A4, A5, B5, B6. Adapt
-> `.gitignore` rules and CI config to the tech stack from A1.
+> CI config to the tech stack from A1.
+>
+> **Two companions are always generated beside it**, so an agent does not read
+> rare procedures at every commit: `.workflow-references/git-setup.md` (from
+> `git-setup-template.md`) and `.workflow-references/git-recovery.md` (from
+> `git-recovery-template.md`).
 
 ````markdown
 # Git Workflow & Best Practices (Solo + Team)
@@ -3670,76 +3682,20 @@ or a real merge is not a fast-forward and keeps the approval step.
 
 ### A.0 Default Branch Name Convention
 
-Throughout this document, `main` refers to the repository's **actual default
-branch**, whatever it is named (`main`, `master`, `trunk`, `develop`, ...).
-Detect it once per session, in this order:
+`main` in this file means the repository's real default branch. Detect it once
+per session; never assume the name, and never create a branch called `main`
+because these rules mention it.
 
-1. `git symbolic-ref --short refs/remotes/origin/HEAD` (strip the `origin/`
-   prefix from the output).
+1. `git symbolic-ref --short refs/remotes/origin/HEAD`, without `origin/`.
 2. If that fails and `gh auth status` succeeds:
    `gh repo view --json defaultBranchRef -q .defaultBranchRef.name`.
-3. If both fail: if exactly one of `main` / `master` / `trunk` exists locally,
-   use it.
-4. If still ambiguous: ask the user once and cache the answer for the session.
-
-Never assume the default branch is literally named `main`, and never create a
-new branch named `main` just because these rules mention it.
+3. If both fail: the only one of `main` / `master` / `trunk` that exists locally.
+4. Still ambiguous: ask the user once and remember it for the session.
 
 ### A.1 Repository Initialization
 
-Every new repo starts with at least these files:
-
-```
-+-- README.md          # Project overview and quick-start
-+-- .gitignore         # Ignore rules (generate via gitignore.io)
-+-- .gitattributes     # Line endings: text is LF everywhere
-+-- LICENSE            # Open-source license if applicable
-```
-
-[A2 >= B ONLY]:
-
-For Team mode, add:
-
-```
-+-- CONTRIBUTING.md                       # How collaborators participate
-+-- .github/
-    +-- PULL_REQUEST_TEMPLATE.md          # PR template
-    +-- ISSUE_TEMPLATE/                   # Issue templates
-```
-
-**`.gitignore` rules:**
-- <Derived from A1: tech-stack-specific ignore patterns (Python, Node, Go, etc.)>
-- **Agent temp files:** ignore the temp directory used for scratch work
-  (default `.tmp/`) so nothing a clear pass (A.8) would delete can ever be
-  committed.
-- **Security (universal):** never commit secret files such as `.env`, API keys,
-  signed certs, or local credential dumps.
-- Create the `.gitignore` **before the first commit** so secrets cannot leak
-  into history.
-
-**`.gitattributes` rules:**
-
-**If the repository has no `.gitattributes`** -> create it in the project root
-**before the first commit**, together with `.gitignore`:
-
-```
-# Text is LF in every checkout, Windows included; binary files stay untouched.
-* text=auto eol=lf
-```
-
-- **Why:** without it, line endings depend on each person's `core.autocrlf`,
-  which no clone carries. On Windows a checkout can turn text into CRLF, which
-  breaks shell scripts on Linux, changes file hashes and fills diffs with noise.
-- **If the repository tracks `.bat` or `.cmd` files** -> add `*.bat text eol=crlf`
-  and `*.cmd text eol=crlf` below that line; later lines win.
-- **If a `.gitattributes` exists without that line** -> add the line at the top and
-  keep the others (Git LFS writes some).
-- **Check after `git add`:** `git ls-files --eol` shows no `i/crlf` and no `i/mixed`.
-- **If the repository already has commits** -> propose it as a commit of its own:
-  add the file, run `git add --renormalize .`, commit. A checkout made earlier
-  keeps its old endings until git writes each file again; with nothing
-  uncommitted, and on the user's yes, `git rm -r --cached -q .` and then
-  `git reset --hard` do that.
+New repository, or a `.gitignore` or `.gitattributes` is missing -> read
+`git-setup.md` A.1, before the first commit.
 
 ### A.2 Commit Often, Commit Small
 
@@ -3810,7 +3766,9 @@ identifiers (no `josh/...`).
 - A branch exists to deliver **one** logical change. Once merged, propose
   deleting it; delete on approval.
 - Long-lived feature branches accumulate conflicts. If a branch is older than a
-  week, either ship it or rebase it onto the current `main`.
+  week, ask the user: ship it, or, if unpushed, bring it up to date (A.9).
+- **If a branch name does not fit the work** -> not pushed: propose
+  `git branch -m <new-name>`; pushed: keep the name.
 - The `main` branch is always the source of truth for "what works."
 
 ### A.6 Push to a Remote (Backup)
@@ -3857,6 +3815,12 @@ fix in every mode.
     name, in which case report what is on it, delete with `-D`, and give the
     tip SHA so the reflog can still recover it
 
+**A squash-merged branch looks unmerged:** `main` holds one new commit instead of
+the branch's own, so `git branch -d` refuses. Run
+`gh pr view <n> --json state,headRefOid`. State `MERGED` and `headRefOid` equal to
+the local tip: propose `git branch -D <branch>` and give the tip SHA. Otherwise
+treat it as unmerged. Later work starts on a new branch.
+
 Goal: keep the branch chain readable, avoid dead merged branches, and always
 make it obvious which branch currently owns the ongoing work.
 
@@ -3874,6 +3838,8 @@ Scratch files never enter history and never outlive the task.
 
 | Condition | Action |
 |-----------|--------|
+| Staging for a commit | Stage by path, not `git add .` or `git add -A`. Then read `git diff --cached` in full and unstage whatever this change does not need: a secret, generated output, an unrelated edit |
+| A large file is staged (about 5 MB or more), or a binary that will change often | Ask before committing: every version stays in every clone, even after deletion. Offer Git LFS (must match the code version), a release (finished product), or storage outside the repository. GitHub warns above 50 MiB and blocks above 100 MiB |
 | Before every commit | Delete the temp files this run created (default location `.tmp/`), then read `git status --porcelain`: a staged temp path is unstaged (`git restore --staged <path>`) and deleted before the commit |
 | Task finished (with or without a commit) | Run the same clear pass; report what was removed, or state that none were created |
 | A stray file this run did not create | Never delete it -- list it and ask the user |
@@ -3906,20 +3872,84 @@ prints nothing.
 |-------|--------|
 | `0 0` -- up to date | Proceed |
 | `N 0` -- ahead only | Proceed; the N commits are unpushed (A.6) |
-| `0 N` -- behind, clean | Fast-forward, no approval needed (Git boundary): `git merge --ff-only origin/<branch>` on `<branch>`, or `git fetch origin main:main` to move `main` while another branch is checked out (it refuses anything but a fast-forward). Report the incoming commits, then proceed |
+| `0 N` -- behind, clean | Fast-forward, no approval needed (Git boundary): `git merge --ff-only --no-overwrite-ignore origin/<branch>` on `<branch>`, or `git fetch origin main:main` to move `main` while another branch is checked out (it refuses anything but a fast-forward). Report the incoming commits, then proceed |
 | `0 N` -- behind, uncommitted changes | Stop. Report the incoming commits (`git log --oneline <branch>..origin/<branch>`) and the changed files; propose committing first, then the fast-forward. Never stash or discard changes on your own initiative |
 | `N M` -- diverged | Stop and report both sides (`git log --oneline origin/<branch>..<branch>` and `git log --oneline <branch>..origin/<branch>`). Count the local commits no remote has: `git rev-list --count <branch> --not --remotes`. Equal to N: propose `git rebase --rebase-merges origin/<branch>`, which replays them on the newest remote commit. Fewer than N: some are already pushed to another branch, and a rebase would copy them -- propose `git merge origin/<branch>` instead. Act on approval |
-| A local branch cut from an older `main` | After `main` is current: unpushed, propose `git rebase main`; already pushed, leave it -- the merge into `main` (B.2, or the PR in Team mode) brings it up to date |
-| A rebase or merge stops on a conflict | Stop and list the conflicting files; never resolve one without showing it. `git rebase --abort` or `git merge --abort` returns to the state before |
+| A local branch cut from an older `main` | After `main` is current: unpushed, propose `git rebase --rebase-merges main` (without the option, merges inside the branch are lost); already pushed, leave it -- the merge into `main` (B.2, or the PR in Team mode) brings it up to date |
+| A rebase or merge stops on a conflict | Stop and list the conflicting files; never resolve one without showing it. Name each side by its branch and show its content; never choose by the words "ours" and "theirs". They change places: in a merge "ours" is the current branch, in a rebase "theirs" is the user's own work. `git rebase --abort` or `git merge --abort` returns to the state before |
+| A rebase has finished | Its commits are new combinations nobody has tested: run the checks again before proposing a merge or push |
 | `git fetch` fails (offline, no access) | Say so: the remote state is unknown. Local work may continue; compare again before any merge or push |
 | A push is rejected (`fetch first` or `non-fast-forward`) | The remote moved since the last comparison: run this section again. Never force-push |
+| A hook or a server rule refuses a commit or push | Stop. The refusal is a question, not an obstacle: show its message and any commits that would be lost, then ask. Never add `--no-verify` or switch a protection off on your own initiative, even when the message suggests it |
 
 **Never:** a plain `git pull` (on a diverged branch it can create an unplanned
 merge commit -- use the comparison and the table above), or `git push --force`
 to `main`.
 
-**Per-device setup (the user, once per machine):** `git config --global pull.ff only`
--- a manual `git pull` then refuses instead of creating a merge commit.
+**Workflow files changed on the remote (after every `git fetch`):** the user hears
+about it before the update. Run for `<branch>`, and for `main` if it is another branch:
+
+```
+git diff --name-status <branch>...origin/<branch> -- CLAUDE.md AGENTS.md GEMINI.md MEMORY.md GIT_WORKFLOW.md memory .workflow-references .claude .codex .gemini .agents
+```
+
+If it prints nothing, say nothing. Otherwise read the diff and tell the user, for each file:
+
+- **Where:** the path, the section, and the commit
+  (`git log --oneline <branch>..origin/<branch> -- <path>`).
+- **Effect:** what agents will do differently here, in plain words. Say so when it
+  loosens a rule or runs a command on this device (a hook, a setting). One line is
+  enough for memory files.
+
+Then follow the table; this adds no approval step. After the update, re-read the
+changed files, and propose a new session if an entry file changed: the loaded one
+is still the old text. If git refuses because it would overwrite an ignored local
+file, show both versions and ask. Never drop `--no-overwrite-ignore`: without it
+the local file is replaced silently.
+
+**Per-device check (the first git operation of a session):** Git settings and
+hooks do not travel with a clone, so every device needs them once. Check silently:
+
+- `git config --get pull.ff` prints `only`.
+- The file that `git rev-parse --git-path hooks/pre-push` names exists, refuses
+  to delete the main branch or drop commits from it, and names this repository's
+  real default branch.
+- Only if a `.gitattributes` holds `filter=lfs`: `git config --get filter.lfs.process`
+  prints a value, and that hook runs `git lfs pre-push`.
+
+If one fails, and `MEMORY.md` does not say the user declined it on this device ->
+read `git-setup.md`, "Per-Device Setup".
+
+### A.10 Undo, Recovery, and Leaked Secrets
+
+Before undoing anything, recovering lost work, or handling a leaked secret ->
+read `git-recovery.md`. In force before you have read it:
+
+- **A leaked secret** (key, password, token): never repeat its value in chat, a
+  commit message, or `MEMORY.md`. If it was pushed, stop and tell the user at
+  once: revoke or replace it first.
+- **Pushed commits** are never rewritten, and you never force-push on your own
+  initiative.
+- **Ask before any command that destroys uncommitted work:** `git reset --hard`,
+  `git clean`, `git stash drop`.
+- **A lost commit or branch:** run nothing else first; `git reflog` still has it.
+
+### A.11 Review Before a Merge
+
+Before asking the user to merge, locally or through a pull request, read
+`git diff <target>...<branch>` in full and answer these in a few lines:
+
+| Question | Report |
+|----------|--------|
+| Does the result match the request? | Anything missing, and anything nobody asked for |
+| Why did each file change? | `git diff --stat <target>...<branch>`: one reason per file or group. A file without a reason leaves the branch |
+| Was a test or check removed, skipped, or made easier to pass? | Name each one and why. A passing check proves nothing if it was changed to pass |
+| Is there a risky part? | New packages, permissions, keys, automatic workflows, deletions: name each, or say none |
+| What was not checked? | Say it plainly |
+
+If the user cannot follow a part, explain it or propose a simpler version before
+the merge. A review by another AI helps to find problems; the decision stays
+with the user.
 
 ---
 
@@ -3935,8 +3965,8 @@ to `main`.
    unless you explicitly want to start a fresh line from `main`:
    `git checkout -b <branch-name>`.
 5. **Make changes:** write code and test.
-6. **Stage:** `git add <file1> <file2>` (or `git add .` if you have just
-   reviewed `git status`).
+6. **Stage:** `git add <file1> <file2>`, then read `git diff --cached`
+   (Section A.8).
 7. **Commit:** `git commit -m "<type>(<scope>): <short description>"`
    (Conventional Commits - see Section A.3).
 8. **Backup:** propose `git push origin <branch-name>`; the user approves.
@@ -3948,21 +3978,28 @@ to `main`.
   merging.** Merging into `main` still triggers the single confirmation prompt
   defined in Part E (E.6). Update `main` from the remote first (A.9); that
   fast-forward needs no confirmation.
+- Before asking for the merge, give the review (A.11).
 - Prefer `git merge --no-ff <branch>` so each merged branch leaves a visible
   bubble in history. This makes future archaeology easier than fast-forward
-  merges.
+  merges. A pull request uses a merge commit too.
+- **Branch holds "wip" commits** -> before the first push, propose combining them: `git reset --soft $(git merge-base main HEAD)`, then commit again in clear steps. Once pushed, leave them: tidying would need a forced push.
+- **Right after the merge** -> run `git diff --quiet HEAD^2 HEAD`. Exit 0: the files equal the branch already tested. Exit 1: `main` had moved, and two changes can break each other without a conflict -- run the checks again before proposing the push. If they fail, fix it or undo the merge (A.10) first.
 - After merge, propose pushing `main` and deleting the merged branch (see
   Section A.7.2); both happen on user approval.
 
 ### B.3 What Solo Mode Deliberately Skips
 
-- Branch protection on `main` (you would only be blocking yourself).
 - Mandatory PR + reviewer (no second pair of eyes available).
 - Required CI checks (encouraged but not gated).
 
 **However:** if a Solo project graduates to Team mode (a second contributor
 joins, or it becomes a public repo), Part C must be turned on **before** the
 new contributor's first commit lands.
+
+### B.4 Minimum Protection for `main`
+
+When a remote is first connected, the repository becomes public, or a second
+person joins -> read `git-setup.md`, "Protecting `main`".
 
 ---
 
@@ -4031,9 +4068,11 @@ automated testing, feature flags for incomplete work.>
 
 ### C.2 Branch Protection on `main`
 
-Configure in **Settings -> Branches -> Branch protection rule**: require PR,
-require 1 approval, require status checks, require up-to-date, disallow
-bypass. Enable **before** inviting second contributor.
+Configure in **Settings -> Rules -> Rulesets**: restrict deletions, block force pushes, require a PR, require 1 approval and dismiss stale approvals when new commits are pushed, require status checks, require up-to-date branches, and leave the bypass list empty.
+Enable **before** inviting second contributor. A private repository on GitHub Free
+has no rulesets: recommend a paid plan, because hooks do not cover every
+contributor's machine; until then, use the guards in
+`git-setup.md`, "Protecting `main`".
 
 [B6 >= B ONLY]:
 
@@ -4043,7 +4082,7 @@ bypass. Enable **before** inviting second contributor.
 
 ```
 Create PR -> CI runs automatically -> Assign reviewer ->
-Code review -> Address comments -> Approval -> Squash and Merge -> Delete branch
+Code review -> Address comments -> Approval -> Merge commit -> Delete branch
 ```
 
 #### Core PR rules
@@ -4052,10 +4091,17 @@ Code review -> Address comments -> Approval -> Squash and Merge -> Delete branch
   review poorly and merge dangerously.
 - The PR title follows the same Conventional Commits format as commits
   (Section A.3).
-- At least **1 approving review** before merge. Move to 2 once the team grows
+- Before proposing the PR, give the review (Section A.11). In the description, say
+  why, what was rejected, and what is uncertain; copy lasting reasons into a
+  commit message or a file, because PR comments stay on the platform.
+- At least **1 approving review** from a person before merge; an AI review can add
+  findings, but does not count as the approval. Move to 2 once the team grows
   past 4 contributors.
-- Default merge strategy: **Squash and Merge**. This keeps `main` history
-  one-commit-per-PR - easy to read, easy to revert.
+- Merge method: **merge commit** (`gh pr merge <n> --merge`). Every commit stays,
+  `git log --first-parent` shows one entry per PR, and the merge can be undone
+  as one unit. One method per project: if the project declares squash or rebase,
+  follow it.
+- **Branch holds "wip" commits** -> before the first push, propose combining them: `git reset --soft $(git merge-base main HEAD)`, then commit again in clear steps. Once pushed, leave them: tidying would need a forced push.
 - Never merge your own PR without review unless the repo has an explicit
   "trivial-docs-self-merge" carve-out and the PR meets it.
 
@@ -4065,7 +4111,7 @@ Put this at `.github/PULL_REQUEST_TEMPLATE.md`:
 
 ```markdown
 ## Summary
-<!-- What does this PR do? -->
+<!-- What problem does this solve, and how? What was tried and rejected? What is uncertain? -->
 
 ## Type of change
 - [ ] feat
@@ -4287,7 +4333,7 @@ re-evaluation trigger in Section E.7 fires.
 | Operation | Solo behavior | Team behavior |
 |-----------|--------------|---------------|
 | Bug fix | `git checkout -b fix/<name>` -> fix -> merge back to parent (per Section A.7) | Same branch creation, but the fix lands via **PR**, not direct merge |
-| Merging into `main` | Allowed; default to `git merge --no-ff` to preserve branch bubbles | **Forbidden** as a direct push; open PR, wait for green CI, then Squash and Merge |
+| Merging into `main` | Allowed; default to `git merge --no-ff` to preserve branch bubbles | **Forbidden** as a direct push; open PR, wait for green CI, then merge with a merge commit |
 | Push cadence | Push at end of session is enough | Push on every meaningful commit; push continuously while a PR is open |
 | Commit message strictness | Conventional Commits; `scope` optional for ad-hoc commits, but **required** whenever the commit pairs with a `CHANGELOG.md` entry (the changelog header format includes `scope`) | Conventional Commits with **required** `scope` and subject <=72 chars |
 | Deleting a merged branch | Propose the delete after merge-back; delete on approval (still honoring the never-delete list in Section A.7.2) | **Confirm** before delete; only delete branches that were merged via PR |
@@ -4882,16 +4928,16 @@ hardcoded list:
 ([OK] Created: CHANGELOG.md - only if A5 = B or C)
 ```
 
-**AI Agent workflow files - `.gitignore` injection (default: excluded):**
+**AI Agent workflow files - git tracking (default: tracked):**
 
 ```bash
 # Determine which agent files to exclude based on user's tracking selection
-# Default (option A): exclude all agent workflow files
+# Default (option B): track all agent workflow files
 # Populate from the B0 generation matrix - list only files actually generated
 AGENT_FILES="<generated agent files, e.g. CLAUDE.md AGENTS.md MEMORY.md GIT_WORKFLOW.md> CHANGELOG.md"
 
-if [ "$AGENT_TRACKING" = "A" ] || [ -z "$AGENT_TRACKING" ]; then
-  # Default: add all agent files to .gitignore
+if [ "$AGENT_TRACKING" = "A" ]; then
+  # Exclude: add all agent files to .gitignore
   echo "" >> .gitignore
   echo "# AI Agent workflow files (local only - not committed to repo)" >> .gitignore
   for f in $AGENT_FILES; do
@@ -4900,8 +4946,8 @@ if [ "$AGENT_TRACKING" = "A" ] || [ -z "$AGENT_TRACKING" ]; then
   done
   echo "[INFO] Added to .gitignore: $AGENT_FILES"
 
-elif [ "$AGENT_TRACKING" = "B" ]; then
-  # Track all: do not add to .gitignore
+elif [ "$AGENT_TRACKING" = "B" ] || [ -z "$AGENT_TRACKING" ]; then
+  # Default, track all: do not add to .gitignore
   echo "[OK] Agent workflow files will be tracked by git (no .gitignore entries added)"
 
 elif [ "$AGENT_TRACKING" = "C" ]; then
@@ -4971,7 +5017,8 @@ User Verification)**, never downgraded to a lower rung and passed.
 ```bash
 # ASCII invariant: generated instruction files must be pure ASCII.
 # MEMORY.md is exempt - memory entries use the project's working language.
-grep -P '[^\x00-\x7F]' CLAUDE.md AGENTS.md GEMINI.md GIT_WORKFLOW.md \
+grep -P '[^\x00-\x7F]' CLAUDE.md AGENTS.md GEMINI.md \
+  .workflow-references/GIT_WORKFLOW.md .workflow-references/git-setup.md .workflow-references/git-recovery.md \
   && echo "[FAIL] non-ASCII found - regenerate the flagged file before continuing" \
   || echo "[OK] ASCII invariant holds"
 ```
@@ -5100,12 +5147,12 @@ After all operations complete:
 ║   🤖 AGENTS.md       ✅                                     ║
 ║   🤖 GEMINI.md       ✅                                     ║
 ║   🧠 MEMORY.md       ✅                                     ║
-║   🌿 GIT_WORKFLOW.md ✅                                     ║
+║   🌿 GIT_WORKFLOW.md ✅  + git-setup.md, git-recovery.md    ║
 ║   📋 CHANGELOG.md    ✅ / ⏭️ skipped (per A5 selection)    ║
 ╠═════════════════════════════════════════════════════════════╣
 ║ Git Tracking (Agent Files):                                 ║
-║   🚫 Excluded (default) - added to .gitignore              ║
-║   ✅ Tracked - committed to repo        (if option B)       ║
+║   ✅ Tracked (default) - committed to the repo              ║
+║   🚫 Excluded - added to .gitignore     (if option A)       ║
 ║   ⚙️  Selective - mixed per user config (if option C)       ║
 ╠═════════════════════════════════════════════════════════════╣
 ║ User-level Instruction Files (only when U1 != A):           ║
@@ -5117,11 +5164,11 @@ After all operations complete:
 ║ Next steps:                                                 ║
 ║   1. Review generated files and adjust agent-specific       ║
 ║      values (MCP tool names, team handles, etc.)            ║
-║   2. Commit the project structure (agent files excluded     ║
-║      by default): git add . && git commit                   ║
-║   3. Share AGENTS.md with your team for onboarding          ║
-║      (share the file directly - not via git, unless         ║
-║      option B/C was selected)                               ║
+║   2. Commit the project structure, agent files included     ║
+║      (unless A6 = A). Public repository: read MEMORY.md     ║
+║      for private information first                          ║
+║   3. Push, so your other devices and your team get the      ║
+║      same rules (A6 = A: share AGENTS.md directly)          ║
 ║   [If AGENTS.md and another entry file were generated:      ║
 ║      your tool may load two copies - show the table in      ║
 ║      entry-file-templates.md, "Why the copies are           ║
@@ -5153,14 +5200,11 @@ gh api "repos/{owner}/{repo}/branches/main/protection"
 # Validate CODEOWNERS syntax (requires gh)
 gh api "repos/{owner}/{repo}/contents/.github/CODEOWNERS"
 
-# Verify agent workflow files are correctly excluded (default behavior)
-git check-ignore -v CLAUDE.md AGENTS.md GEMINI.md MEMORY.md GIT_WORKFLOW.md
+# Verify no agent workflow file is ignored (default, option B): prints nothing
+# and exits 1. With option A it must list every one of them instead.
+git check-ignore -v CLAUDE.md AGENTS.md GEMINI.md MEMORY.md .workflow-references/GIT_WORKFLOW.md
 
-# Opt-in: track agent workflow files if user selected option B
-# git add CLAUDE.md AGENTS.md GEMINI.md MEMORY.md GIT_WORKFLOW.md
-# git commit -m "chore: add AI agent workflow files"
-
-# Opt-in: force-track a specific file even if in .gitignore (option C, per-file)
+# Option C only: force-track a specific file even if in .gitignore
 # git add -f GIT_WORKFLOW.md
 # git commit -m "chore: add shared git workflow spec"
 ```
@@ -5906,3 +5950,230 @@ wwb_file_cap() {
   else echo "[WARN] $1 is $n bytes, over the $2-byte cap: the runtime may cut it"; return 1; fi
 }
 ```
+
+---
+
+# Appendix W - source: references/git-setup-template.md
+
+---
+id: git-setup-template
+scope: "git-setup.md template: new-repository files, per-device settings and hooks, protection for the main branch"
+read-when: "Phase 4 plan document generation, Category B git workflow"
+depends-on: [git-workflow-template]
+priority: P1
+tags: [templates, type-b, git-workflow, generation]
+---
+
+#### `.workflow-references/git-setup.md` - Repository, Device & Branch Setup
+
+> Always generated, as a companion of `GIT_WORKFLOW.md`. Adapt the `.gitignore`
+> rules to the tech stack from A1. Add the frontmatter every companion carries
+> (`id: git-setup`).
+
+````markdown
+# Git Setup
+
+Read when a repository is new or lacks one of these files, when the per-device
+check (`GIT_WORKFLOW.md` A.9) fails, and when `main` needs protection. The git
+boundary holds here too: each fix is proposed, then done on approval.
+
+## A.1 Repository Initialization
+
+Every new repo starts with at least these files:
+
+```
++-- README.md          # Project overview and quick-start
++-- .gitignore         # Ignore rules (generate via gitignore.io)
++-- .gitattributes     # Line endings: text is LF everywhere
++-- LICENSE            # Open-source license if applicable
+```
+
+[A2 >= B ONLY]:
+
+For Team mode, add:
+
+```
++-- CONTRIBUTING.md                       # How collaborators participate
++-- .github/
+    +-- PULL_REQUEST_TEMPLATE.md          # PR template
+    +-- ISSUE_TEMPLATE/                   # Issue templates
+```
+
+**`.gitignore` rules:**
+- <Derived from A1: tech-stack-specific ignore patterns (Python, Node, Go, etc.)>
+- **Agent workflow files:** track `CLAUDE.md`, `AGENTS.md`, `GEMINI.md`, `MEMORY.md`
+  and `.workflow-references/` by default, so every device and teammate works from
+  the same rules. Ignore one only when the user asks. If `.gitignore` already
+  lists them, say so and propose removing the lines. In a public repository
+  everyone can read them: name the files and ask before their first commit.
+- **Agent temp files:** ignore the temp directory used for scratch work
+  (default `.tmp/`) so nothing a clear pass (`GIT_WORKFLOW.md` A.8) would delete can ever be
+  committed.
+- **Security (universal):** never commit secret files such as `.env`, API keys,
+  signed certs, or local credential dumps. If one was
+  committed, follow `git-recovery.md`.
+- **Secret names:** keep each secret's *name* in the repository and its value
+  outside: commit `.env.example` with empty values, ignore `.env`.
+- **Lock files:** commit the lock file (exact package versions): it is generated,
+  but it makes the next build match this one.
+- Create the `.gitignore` **before the first commit** so secrets cannot leak
+  into history.
+
+**`.gitattributes` rules:**
+
+**If the repository has no `.gitattributes`** -> create it in the project root
+**before the first commit**, together with `.gitignore`:
+
+```
+# Text is LF in every checkout, Windows included; binary files stay untouched.
+* text=auto eol=lf
+```
+
+- **Why:** without it, line endings depend on each person's `core.autocrlf`,
+  which no clone carries. On Windows a checkout can turn text into CRLF, which
+  breaks shell scripts on Linux, changes file hashes and fills diffs with noise.
+- **If the repository tracks `.bat` or `.cmd` files** -> add `*.bat text eol=crlf`
+  and `*.cmd text eol=crlf` below that line; later lines win.
+- **If a `.gitattributes` exists without that line** -> add the line at the top and
+  keep the others (Git LFS writes some).
+- **Check after `git add`:** `git ls-files --eol` shows no `i/crlf` and no `i/mixed`.
+- **If the repository already has commits** -> propose it as a commit of its own:
+  add the file, run `git add --renormalize .`, commit. A checkout made earlier
+  keeps its old endings until git writes each file again; with nothing
+  uncommitted, and on the user's yes, `git rm -r --cached -q .` and then
+  `git reset --hard` do that.
+
+## Per-Device Setup
+
+**Per-device check (the first git operation of a session):** Git settings and hooks do not
+travel with a clone, so every device needs them once. Run the checks silently
+and report what is missing in one message. Each fix changes the user's device:
+name it and act on approval. If the user declines one, record it in `MEMORY.md`
+with the device name and do not ask again on that device.
+
+| Check | Good | Otherwise propose |
+|-------|------|-------------------|
+| `git config --get pull.ff` | `only` | `git config --global pull.ff only`, so a manual `git pull` on a diverged branch refuses instead of creating a merge commit. If `git config --show-scope --get pull.ff` says `local`, this repository overrides it: `git config pull.ff only` here |
+| Read the file that `git rev-parse --git-path hooks/pre-push` names | It refuses to delete the main branch or drop commits from it, and names this repository's real default branch | Installing the guard, below |
+| Only if a `.gitattributes` holds `filter=lfs`: `git lfs version` and `git config --get filter.lfs.process` | Both print a value, and the `pre-push` file runs `git lfs pre-push` | Installing Git LFS, then `git lfs install --skip-repo`, which sets the filters and leaves hooks alone; never `git lfs install --force`, which overwrites the guard |
+
+**Installing the guard.** Where it goes depends on `git config --show-scope --get core.hooksPath`:
+
+- **`global`** -> that folder; it then covers every repository on the device.
+- **Empty** -> the user chooses: `.git/hooks/pre-push`, for this repository only;
+  or a personal folder for all (`~/.git-hooks`, then
+  `git config --global core.hooksPath ~/.git-hooks`). Say first that a personal
+  folder stops the hooks inside every repository's own `.git/hooks`.
+- **`local`** -> the project has its own folder, which replaces the personal one:
+  propose adding the guard there.
+- **A `pre-push` already exists** -> never overwrite it: show it and propose one
+  file that does both. The standard Git LFS hook can be replaced, because the
+  guard hands over to LFS.
+
+```sh
+#!/bin/sh
+# Refuses to delete the main branch or to drop commits from it. Other pushes pass.
+refs=$(cat)
+while read -r _ new ref old; do
+  case $ref in refs/heads/main|refs/heads/master) ;; *) continue ;; esac
+  name=${ref#refs/heads/}
+  case $new in *[!0]*) ;; *) echo "BLOCKED: this push would delete $name" >&2; exit 1 ;; esac
+  case $old in *[!0]*) ;; *) continue ;; esac
+  git cat-file -e "$old^{commit}" 2>/dev/null || {
+    echo "BLOCKED: the server's $name has commits you have not seen; run git fetch" >&2; exit 1; }
+  git merge-base --is-ancestor "$old" "$new" || {
+    echo "BLOCKED: this push would remove these commits from $name:" >&2
+    git --no-pager log --oneline -n 20 "$new..$old" >&2; exit 1; }
+done <<REFS
+$refs
+REFS
+# Git LFS uploads through a hook of this name, so hand over where it is used.
+if git grep -q 'filter=lfs' HEAD -- .gitattributes '*/.gitattributes' 2>/dev/null; then
+  printf '%s\n' "$refs" | git lfs pre-push "$@" || exit 1
+fi
+```
+
+If the default branch has another name, add it to the first `case` line. Make the
+file executable (`chmod +x`), then test it without a push; this must print
+`BLOCKED`:
+
+```
+printf '(delete) %040d refs/heads/main %040d\n' 0 1 | sh "$(git rev-parse --git-path hooks/pre-push)" origin -
+```
+
+## Protecting `main`
+
+When a remote is first connected, or the repository becomes public:
+
+| Condition | Action |
+|-----------|--------|
+| Public repository, or a paid GitHub plan | Propose a ruleset the user creates: **Settings -> Rules -> Rulesets**, target the default branch, enforcement Active, only **Restrict deletions** and **Block force pushes**. No required approval: GitHub does not let authors approve their own pull request |
+| Private repository on GitHub Free | Rulesets are not available. Say so once and propose three guards: a `pre-push` hook on each device that refuses to delete `main` or drop commits from it and lets every other push pass; a second full copy; an agent that pushes only on approval |
+| A `pre-push` hook is the guard | Per-Device Setup, above, installs and tests it. A clone does not copy hooks, so each device needs it |
+| A second person joins a private repository | Hooks no longer cover every machine: recommend a paid plan with a server rule |
+````
+
+---
+
+# Appendix X - source: references/git-recovery-template.md
+
+---
+id: git-recovery-template
+scope: "git-recovery.md template: undo, recovery of lost work, leaked secrets, the one forced push"
+read-when: "Phase 4 plan document generation, Category B git workflow"
+depends-on: [git-workflow-template]
+priority: P1
+tags: [templates, type-b, git-workflow, generation]
+---
+
+#### `.workflow-references/git-recovery.md` - Undo, Recovery & Leaked Secrets
+
+> Always generated, as a companion of `GIT_WORKFLOW.md`. Add the frontmatter
+> every companion carries (`id: git-recovery`).
+
+````markdown
+# Undo, Recovery, and Leaked Secrets
+
+Two questions choose the undo: where is the mistake, and has it been pushed?
+
+| Where the mistake is | Action |
+|----------------------|--------|
+| Edited, not committed | `git restore <path>`. Git cannot bring the edit back, so ask first, unless every change in the file is this run's own |
+| Committed, not pushed | `git commit --amend`, or `git reset --soft HEAD~1` to take the commit apart; both keep the work |
+| Pushed | `git revert <sha>`: a new commit with the opposite change. Never rewrite pushed commits |
+| A whole merge, not pushed | `git reset --merge HEAD^`, right after the merge: the branch keeps the work, and unsaved edits stay |
+| A whole merge, pushed | `git revert -m 1 <merge-sha>`. Merging the same branch again brings nothing back; to get the work back later, revert the revert |
+| A tracked file should be ignored | `.gitignore` alone changes nothing for it. Propose `git rm --cached <path>` plus the ignore line: the file stays on this disk, but the next update deletes it from every other clone, so warn their users first |
+| A rebase went wrong, a commit is lost, or a branch was deleted | Run nothing else first. Find the commit in `git reflog`, then `git branch <name> <sha>` |
+
+**Ask before any command that destroys uncommitted work:** `git reset --hard`,
+`git clean`, `git stash drop`. Show `git status --short` first, and propose a
+commit: committed work can be recovered, uncommitted work usually cannot. Before
+`git clean`, also show `git clean -n` with the same options: `git status` hides
+ignored files, and `-x` deletes them, a local `.env` included.
+
+**A leaked secret** (key, password, token). Never repeat its value in chat, a
+commit message, or `MEMORY.md`.
+
+| State | Action |
+|-------|--------|
+| Committed, not pushed | Take it out of every commit before any push (`git reset --soft` to the commit before it, unstage it, commit again), add the file to `.gitignore`, and tell the user |
+| Pushed | Stop and tell the user at once: **revoke or replace the secret first**. Assume it was copied; deleting the line leaves it in history. Then the user checks whether it was used, and the file is removed in a new commit. Rewriting history needs a forced push and seldom helps once the secret is dead -- the user decides |
+| Something that cannot be cancelled was pushed, such as personal data | Stop and tell the user at once. Here rewriting history can be worth its cost: say that it needs a forced push, and that clones, forks and cached pages keep the old copy. The user decides and runs it |
+
+**The one case for a forced push** is that last row, once the user has decided.
+The agent prepares each step; the user runs the push:
+
+1. `git fetch origin`, then show what the push removes:
+   `git log --oneline <branch>..origin/<branch>`. Note `<sha>`, the output of
+   `git rev-parse origin/<branch>`.
+2. Back up outside the repository: `git bundle create <path> --all`. It holds the
+   private data too, so the user deletes it once the result is confirmed.
+3. If a ruleset blocks forced pushes, the user switches it off for this push.
+4. `git push --force-with-lease=<branch>:<sha> origin <branch>`, which refuses if
+   the server moved after step 1. Add `--no-verify` only if a `pre-push` hook
+   refuses it. That skips the whole hook: with Git LFS, run
+   `git lfs push origin <branch>` first.
+5. Switch the ruleset on again, and replace every other clone with a fresh one;
+   an old clone can push the data back.
+````

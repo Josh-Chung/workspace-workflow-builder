@@ -54,6 +54,8 @@ seven-phase procedure:
 | references/phase-2-branch-o.md | PHASE 2 template, Branch O (Ops & Infrastructure) |
 | references/git-workflow-template.md | GIT_WORKFLOW.md template (Solo + Team) |
 | references/git-workflow-team.md | GIT_WORKFLOW.md template, Part C: Team mode |
+| references/git-setup-template.md | git-setup.md template: new-repository files, per-device hooks, protecting main |
+| references/git-recovery-template.md | git-recovery.md template: undo, lost work, leaked secrets |
 | references/visual-presentation.md | Visual presentation rules, only when deliverables include visual output |
 | references/execution-steps.md | Phase 5 execution procedures and the execution summary |
 | references/print-output.md | Press-file rules, only when a deliverable is a PDF for a print shop |

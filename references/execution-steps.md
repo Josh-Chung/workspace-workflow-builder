@@ -52,16 +52,16 @@ hardcoded list:
 ([OK] Created: CHANGELOG.md - only if A5 = B or C)
 ```
 
-**AI Agent workflow files - `.gitignore` injection (default: excluded):**
+**AI Agent workflow files - git tracking (default: tracked):**
 
 ```bash
 # Determine which agent files to exclude based on user's tracking selection
-# Default (option A): exclude all agent workflow files
+# Default (option B): track all agent workflow files
 # Populate from the B0 generation matrix - list only files actually generated
 AGENT_FILES="<generated agent files, e.g. CLAUDE.md AGENTS.md MEMORY.md GIT_WORKFLOW.md> CHANGELOG.md"
 
-if [ "$AGENT_TRACKING" = "A" ] || [ -z "$AGENT_TRACKING" ]; then
-  # Default: add all agent files to .gitignore
+if [ "$AGENT_TRACKING" = "A" ]; then
+  # Exclude: add all agent files to .gitignore
   echo "" >> .gitignore
   echo "# AI Agent workflow files (local only - not committed to repo)" >> .gitignore
   for f in $AGENT_FILES; do
@@ -70,8 +70,8 @@ if [ "$AGENT_TRACKING" = "A" ] || [ -z "$AGENT_TRACKING" ]; then
   done
   echo "[INFO] Added to .gitignore: $AGENT_FILES"
 
-elif [ "$AGENT_TRACKING" = "B" ]; then
-  # Track all: do not add to .gitignore
+elif [ "$AGENT_TRACKING" = "B" ] || [ -z "$AGENT_TRACKING" ]; then
+  # Default, track all: do not add to .gitignore
   echo "[OK] Agent workflow files will be tracked by git (no .gitignore entries added)"
 
 elif [ "$AGENT_TRACKING" = "C" ]; then
@@ -141,7 +141,8 @@ User Verification)**, never downgraded to a lower rung and passed.
 ```bash
 # ASCII invariant: generated instruction files must be pure ASCII.
 # MEMORY.md is exempt - memory entries use the project's working language.
-grep -P '[^\x00-\x7F]' CLAUDE.md AGENTS.md GEMINI.md GIT_WORKFLOW.md \
+grep -P '[^\x00-\x7F]' CLAUDE.md AGENTS.md GEMINI.md \
+  .workflow-references/GIT_WORKFLOW.md .workflow-references/git-setup.md .workflow-references/git-recovery.md \
   && echo "[FAIL] non-ASCII found - regenerate the flagged file before continuing" \
   || echo "[OK] ASCII invariant holds"
 ```
@@ -270,12 +271,12 @@ After all operations complete:
 ║   🤖 AGENTS.md       ✅                                     ║
 ║   🤖 GEMINI.md       ✅                                     ║
 ║   🧠 MEMORY.md       ✅                                     ║
-║   🌿 GIT_WORKFLOW.md ✅                                     ║
+║   🌿 GIT_WORKFLOW.md ✅  + git-setup.md, git-recovery.md    ║
 ║   📋 CHANGELOG.md    ✅ / ⏭️ skipped (per A5 selection)    ║
 ╠═════════════════════════════════════════════════════════════╣
 ║ Git Tracking (Agent Files):                                 ║
-║   🚫 Excluded (default) - added to .gitignore              ║
-║   ✅ Tracked - committed to repo        (if option B)       ║
+║   ✅ Tracked (default) - committed to the repo              ║
+║   🚫 Excluded - added to .gitignore     (if option A)       ║
 ║   ⚙️  Selective - mixed per user config (if option C)       ║
 ╠═════════════════════════════════════════════════════════════╣
 ║ User-level Instruction Files (only when U1 != A):           ║
@@ -287,11 +288,11 @@ After all operations complete:
 ║ Next steps:                                                 ║
 ║   1. Review generated files and adjust agent-specific       ║
 ║      values (MCP tool names, team handles, etc.)            ║
-║   2. Commit the project structure (agent files excluded     ║
-║      by default): git add . && git commit                   ║
-║   3. Share AGENTS.md with your team for onboarding          ║
-║      (share the file directly - not via git, unless         ║
-║      option B/C was selected)                               ║
+║   2. Commit the project structure, agent files included     ║
+║      (unless A6 = A). Public repository: read MEMORY.md     ║
+║      for private information first                          ║
+║   3. Push, so your other devices and your team get the      ║
+║      same rules (A6 = A: share AGENTS.md directly)          ║
 ║   [If AGENTS.md and another entry file were generated:      ║
 ║      your tool may load two copies - show the table in      ║
 ║      entry-file-templates.md, "Why the copies are           ║
@@ -323,14 +324,11 @@ gh api "repos/{owner}/{repo}/branches/main/protection"
 # Validate CODEOWNERS syntax (requires gh)
 gh api "repos/{owner}/{repo}/contents/.github/CODEOWNERS"
 
-# Verify agent workflow files are correctly excluded (default behavior)
-git check-ignore -v CLAUDE.md AGENTS.md GEMINI.md MEMORY.md GIT_WORKFLOW.md
+# Verify no agent workflow file is ignored (default, option B): prints nothing
+# and exits 1. With option A it must list every one of them instead.
+git check-ignore -v CLAUDE.md AGENTS.md GEMINI.md MEMORY.md .workflow-references/GIT_WORKFLOW.md
 
-# Opt-in: track agent workflow files if user selected option B
-# git add CLAUDE.md AGENTS.md GEMINI.md MEMORY.md GIT_WORKFLOW.md
-# git commit -m "chore: add AI agent workflow files"
-
-# Opt-in: force-track a specific file even if in .gitignore (option C, per-file)
+# Option C only: force-track a specific file even if in .gitignore
 # git add -f GIT_WORKFLOW.md
 # git commit -m "chore: add shared git workflow spec"
 ```

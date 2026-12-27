@@ -13,7 +13,12 @@ tags: [templates, git-workflow, generation, category-b]
 > within the project. It mirrors the dual-track (Solo + Team) structure.
 > Part A (Shared Core) is always included. Parts B-E are conditionally
 > included based on elicitation variables A2, A3, A4, A5, B5, B6. Adapt
-> `.gitignore` rules and CI config to the tech stack from A1.
+> CI config to the tech stack from A1.
+>
+> **Two companions are always generated beside it**, so an agent does not read
+> rare procedures at every commit: `.workflow-references/git-setup.md` (from
+> `git-setup-template.md`) and `.workflow-references/git-recovery.md` (from
+> `git-recovery-template.md`).
 
 ````markdown
 # Git Workflow & Best Practices (Solo + Team)
@@ -44,76 +49,20 @@ or a real merge is not a fast-forward and keeps the approval step.
 
 ### A.0 Default Branch Name Convention
 
-Throughout this document, `main` refers to the repository's **actual default
-branch**, whatever it is named (`main`, `master`, `trunk`, `develop`, ...).
-Detect it once per session, in this order:
+`main` in this file means the repository's real default branch. Detect it once
+per session; never assume the name, and never create a branch called `main`
+because these rules mention it.
 
-1. `git symbolic-ref --short refs/remotes/origin/HEAD` (strip the `origin/`
-   prefix from the output).
+1. `git symbolic-ref --short refs/remotes/origin/HEAD`, without `origin/`.
 2. If that fails and `gh auth status` succeeds:
    `gh repo view --json defaultBranchRef -q .defaultBranchRef.name`.
-3. If both fail: if exactly one of `main` / `master` / `trunk` exists locally,
-   use it.
-4. If still ambiguous: ask the user once and cache the answer for the session.
-
-Never assume the default branch is literally named `main`, and never create a
-new branch named `main` just because these rules mention it.
+3. If both fail: the only one of `main` / `master` / `trunk` that exists locally.
+4. Still ambiguous: ask the user once and remember it for the session.
 
 ### A.1 Repository Initialization
 
-Every new repo starts with at least these files:
-
-```
-+-- README.md          # Project overview and quick-start
-+-- .gitignore         # Ignore rules (generate via gitignore.io)
-+-- .gitattributes     # Line endings: text is LF everywhere
-+-- LICENSE            # Open-source license if applicable
-```
-
-[A2 >= B ONLY]:
-
-For Team mode, add:
-
-```
-+-- CONTRIBUTING.md                       # How collaborators participate
-+-- .github/
-    +-- PULL_REQUEST_TEMPLATE.md          # PR template
-    +-- ISSUE_TEMPLATE/                   # Issue templates
-```
-
-**`.gitignore` rules:**
-- <Derived from A1: tech-stack-specific ignore patterns (Python, Node, Go, etc.)>
-- **Agent temp files:** ignore the temp directory used for scratch work
-  (default `.tmp/`) so nothing a clear pass (A.8) would delete can ever be
-  committed.
-- **Security (universal):** never commit secret files such as `.env`, API keys,
-  signed certs, or local credential dumps.
-- Create the `.gitignore` **before the first commit** so secrets cannot leak
-  into history.
-
-**`.gitattributes` rules:**
-
-**If the repository has no `.gitattributes`** -> create it in the project root
-**before the first commit**, together with `.gitignore`:
-
-```
-# Text is LF in every checkout, Windows included; binary files stay untouched.
-* text=auto eol=lf
-```
-
-- **Why:** without it, line endings depend on each person's `core.autocrlf`,
-  which no clone carries. On Windows a checkout can turn text into CRLF, which
-  breaks shell scripts on Linux, changes file hashes and fills diffs with noise.
-- **If the repository tracks `.bat` or `.cmd` files** -> add `*.bat text eol=crlf`
-  and `*.cmd text eol=crlf` below that line; later lines win.
-- **If a `.gitattributes` exists without that line** -> add the line at the top and
-  keep the others (Git LFS writes some).
-- **Check after `git add`:** `git ls-files --eol` shows no `i/crlf` and no `i/mixed`.
-- **If the repository already has commits** -> propose it as a commit of its own:
-  add the file, run `git add --renormalize .`, commit. A checkout made earlier
-  keeps its old endings until git writes each file again; with nothing
-  uncommitted, and on the user's yes, `git rm -r --cached -q .` and then
-  `git reset --hard` do that.
+New repository, or a `.gitignore` or `.gitattributes` is missing -> read
+`git-setup.md` A.1, before the first commit.
 
 ### A.2 Commit Often, Commit Small
 
@@ -184,7 +133,9 @@ identifiers (no `josh/...`).
 - A branch exists to deliver **one** logical change. Once merged, propose
   deleting it; delete on approval.
 - Long-lived feature branches accumulate conflicts. If a branch is older than a
-  week, either ship it or rebase it onto the current `main`.
+  week, ask the user: ship it, or, if unpushed, bring it up to date (A.9).
+- **If a branch name does not fit the work** -> not pushed: propose
+  `git branch -m <new-name>`; pushed: keep the name.
 - The `main` branch is always the source of truth for "what works."
 
 ### A.6 Push to a Remote (Backup)
@@ -231,6 +182,12 @@ fix in every mode.
     name, in which case report what is on it, delete with `-D`, and give the
     tip SHA so the reflog can still recover it
 
+**A squash-merged branch looks unmerged:** `main` holds one new commit instead of
+the branch's own, so `git branch -d` refuses. Run
+`gh pr view <n> --json state,headRefOid`. State `MERGED` and `headRefOid` equal to
+the local tip: propose `git branch -D <branch>` and give the tip SHA. Otherwise
+treat it as unmerged. Later work starts on a new branch.
+
 Goal: keep the branch chain readable, avoid dead merged branches, and always
 make it obvious which branch currently owns the ongoing work.
 
@@ -248,6 +205,8 @@ Scratch files never enter history and never outlive the task.
 
 | Condition | Action |
 |-----------|--------|
+| Staging for a commit | Stage by path, not `git add .` or `git add -A`. Then read `git diff --cached` in full and unstage whatever this change does not need: a secret, generated output, an unrelated edit |
+| A large file is staged (about 5 MB or more), or a binary that will change often | Ask before committing: every version stays in every clone, even after deletion. Offer Git LFS (must match the code version), a release (finished product), or storage outside the repository. GitHub warns above 50 MiB and blocks above 100 MiB |
 | Before every commit | Delete the temp files this run created (default location `.tmp/`), then read `git status --porcelain`: a staged temp path is unstaged (`git restore --staged <path>`) and deleted before the commit |
 | Task finished (with or without a commit) | Run the same clear pass; report what was removed, or state that none were created |
 | A stray file this run did not create | Never delete it -- list it and ask the user |
@@ -280,20 +239,84 @@ prints nothing.
 |-------|--------|
 | `0 0` -- up to date | Proceed |
 | `N 0` -- ahead only | Proceed; the N commits are unpushed (A.6) |
-| `0 N` -- behind, clean | Fast-forward, no approval needed (Git boundary): `git merge --ff-only origin/<branch>` on `<branch>`, or `git fetch origin main:main` to move `main` while another branch is checked out (it refuses anything but a fast-forward). Report the incoming commits, then proceed |
+| `0 N` -- behind, clean | Fast-forward, no approval needed (Git boundary): `git merge --ff-only --no-overwrite-ignore origin/<branch>` on `<branch>`, or `git fetch origin main:main` to move `main` while another branch is checked out (it refuses anything but a fast-forward). Report the incoming commits, then proceed |
 | `0 N` -- behind, uncommitted changes | Stop. Report the incoming commits (`git log --oneline <branch>..origin/<branch>`) and the changed files; propose committing first, then the fast-forward. Never stash or discard changes on your own initiative |
 | `N M` -- diverged | Stop and report both sides (`git log --oneline origin/<branch>..<branch>` and `git log --oneline <branch>..origin/<branch>`). Count the local commits no remote has: `git rev-list --count <branch> --not --remotes`. Equal to N: propose `git rebase --rebase-merges origin/<branch>`, which replays them on the newest remote commit. Fewer than N: some are already pushed to another branch, and a rebase would copy them -- propose `git merge origin/<branch>` instead. Act on approval |
-| A local branch cut from an older `main` | After `main` is current: unpushed, propose `git rebase main`; already pushed, leave it -- the merge into `main` (B.2, or the PR in Team mode) brings it up to date |
-| A rebase or merge stops on a conflict | Stop and list the conflicting files; never resolve one without showing it. `git rebase --abort` or `git merge --abort` returns to the state before |
+| A local branch cut from an older `main` | After `main` is current: unpushed, propose `git rebase --rebase-merges main` (without the option, merges inside the branch are lost); already pushed, leave it -- the merge into `main` (B.2, or the PR in Team mode) brings it up to date |
+| A rebase or merge stops on a conflict | Stop and list the conflicting files; never resolve one without showing it. Name each side by its branch and show its content; never choose by the words "ours" and "theirs". They change places: in a merge "ours" is the current branch, in a rebase "theirs" is the user's own work. `git rebase --abort` or `git merge --abort` returns to the state before |
+| A rebase has finished | Its commits are new combinations nobody has tested: run the checks again before proposing a merge or push |
 | `git fetch` fails (offline, no access) | Say so: the remote state is unknown. Local work may continue; compare again before any merge or push |
 | A push is rejected (`fetch first` or `non-fast-forward`) | The remote moved since the last comparison: run this section again. Never force-push |
+| A hook or a server rule refuses a commit or push | Stop. The refusal is a question, not an obstacle: show its message and any commits that would be lost, then ask. Never add `--no-verify` or switch a protection off on your own initiative, even when the message suggests it |
 
 **Never:** a plain `git pull` (on a diverged branch it can create an unplanned
 merge commit -- use the comparison and the table above), or `git push --force`
 to `main`.
 
-**Per-device setup (the user, once per machine):** `git config --global pull.ff only`
--- a manual `git pull` then refuses instead of creating a merge commit.
+**Workflow files changed on the remote (after every `git fetch`):** the user hears
+about it before the update. Run for `<branch>`, and for `main` if it is another branch:
+
+```
+git diff --name-status <branch>...origin/<branch> -- CLAUDE.md AGENTS.md GEMINI.md MEMORY.md GIT_WORKFLOW.md memory .workflow-references .claude .codex .gemini .agents
+```
+
+If it prints nothing, say nothing. Otherwise read the diff and tell the user, for each file:
+
+- **Where:** the path, the section, and the commit
+  (`git log --oneline <branch>..origin/<branch> -- <path>`).
+- **Effect:** what agents will do differently here, in plain words. Say so when it
+  loosens a rule or runs a command on this device (a hook, a setting). One line is
+  enough for memory files.
+
+Then follow the table; this adds no approval step. After the update, re-read the
+changed files, and propose a new session if an entry file changed: the loaded one
+is still the old text. If git refuses because it would overwrite an ignored local
+file, show both versions and ask. Never drop `--no-overwrite-ignore`: without it
+the local file is replaced silently.
+
+**Per-device check (the first git operation of a session):** Git settings and
+hooks do not travel with a clone, so every device needs them once. Check silently:
+
+- `git config --get pull.ff` prints `only`.
+- The file that `git rev-parse --git-path hooks/pre-push` names exists, refuses
+  to delete the main branch or drop commits from it, and names this repository's
+  real default branch.
+- Only if a `.gitattributes` holds `filter=lfs`: `git config --get filter.lfs.process`
+  prints a value, and that hook runs `git lfs pre-push`.
+
+If one fails, and `MEMORY.md` does not say the user declined it on this device ->
+read `git-setup.md`, "Per-Device Setup".
+
+### A.10 Undo, Recovery, and Leaked Secrets
+
+Before undoing anything, recovering lost work, or handling a leaked secret ->
+read `git-recovery.md`. In force before you have read it:
+
+- **A leaked secret** (key, password, token): never repeat its value in chat, a
+  commit message, or `MEMORY.md`. If it was pushed, stop and tell the user at
+  once: revoke or replace it first.
+- **Pushed commits** are never rewritten, and you never force-push on your own
+  initiative.
+- **Ask before any command that destroys uncommitted work:** `git reset --hard`,
+  `git clean`, `git stash drop`.
+- **A lost commit or branch:** run nothing else first; `git reflog` still has it.
+
+### A.11 Review Before a Merge
+
+Before asking the user to merge, locally or through a pull request, read
+`git diff <target>...<branch>` in full and answer these in a few lines:
+
+| Question | Report |
+|----------|--------|
+| Does the result match the request? | Anything missing, and anything nobody asked for |
+| Why did each file change? | `git diff --stat <target>...<branch>`: one reason per file or group. A file without a reason leaves the branch |
+| Was a test or check removed, skipped, or made easier to pass? | Name each one and why. A passing check proves nothing if it was changed to pass |
+| Is there a risky part? | New packages, permissions, keys, automatic workflows, deletions: name each, or say none |
+| What was not checked? | Say it plainly |
+
+If the user cannot follow a part, explain it or propose a simpler version before
+the merge. A review by another AI helps to find problems; the decision stays
+with the user.
 
 ---
 
@@ -309,8 +332,8 @@ to `main`.
    unless you explicitly want to start a fresh line from `main`:
    `git checkout -b <branch-name>`.
 5. **Make changes:** write code and test.
-6. **Stage:** `git add <file1> <file2>` (or `git add .` if you have just
-   reviewed `git status`).
+6. **Stage:** `git add <file1> <file2>`, then read `git diff --cached`
+   (Section A.8).
 7. **Commit:** `git commit -m "<type>(<scope>): <short description>"`
    (Conventional Commits - see Section A.3).
 8. **Backup:** propose `git push origin <branch-name>`; the user approves.
@@ -322,21 +345,28 @@ to `main`.
   merging.** Merging into `main` still triggers the single confirmation prompt
   defined in Part E (E.6). Update `main` from the remote first (A.9); that
   fast-forward needs no confirmation.
+- Before asking for the merge, give the review (A.11).
 - Prefer `git merge --no-ff <branch>` so each merged branch leaves a visible
   bubble in history. This makes future archaeology easier than fast-forward
-  merges.
+  merges. A pull request uses a merge commit too.
+- **Branch holds "wip" commits** -> before the first push, propose combining them: `git reset --soft $(git merge-base main HEAD)`, then commit again in clear steps. Once pushed, leave them: tidying would need a forced push.
+- **Right after the merge** -> run `git diff --quiet HEAD^2 HEAD`. Exit 0: the files equal the branch already tested. Exit 1: `main` had moved, and two changes can break each other without a conflict -- run the checks again before proposing the push. If they fail, fix it or undo the merge (A.10) first.
 - After merge, propose pushing `main` and deleting the merged branch (see
   Section A.7.2); both happen on user approval.
 
 ### B.3 What Solo Mode Deliberately Skips
 
-- Branch protection on `main` (you would only be blocking yourself).
 - Mandatory PR + reviewer (no second pair of eyes available).
 - Required CI checks (encouraged but not gated).
 
 **However:** if a Solo project graduates to Team mode (a second contributor
 joins, or it becomes a public repo), Part C must be turned on **before** the
 new contributor's first commit lands.
+
+### B.4 Minimum Protection for `main`
+
+When a remote is first connected, the repository becomes public, or a second
+person joins -> read `git-setup.md`, "Protecting `main`".
 
 ---
 

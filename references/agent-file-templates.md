@@ -32,6 +32,8 @@ tags: [templates, agent-files, generation, category-b, method-y]
   `phase-2-branch-<s/e/p/d/c/o>.md` files (read exactly one)
 - `git-workflow-template.md` -- `.workflow-references/GIT_WORKFLOW.md` template
   (Shared Core + Solo mode); `git-workflow-team.md` for Team mode
+- `git-setup-template.md`, `git-recovery-template.md` -- its two companions,
+  always generated beside it
 - `visual-presentation.md` -- direction, token, color, structure and
   categorized display rules (only when A1-visual = A: the deliverables include visual output)
 - `print-output.md` -- press-file font type, outlining, and preflight rules
