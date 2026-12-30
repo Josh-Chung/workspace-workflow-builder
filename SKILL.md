@@ -73,6 +73,7 @@ Rules).
 | Phase 4, when any of that output is a press file (a PDF handed to a print shop) | `references/print-output.md` (Appendix T) as well |
 | Phase 4, only when A1-use = A (people operate the product) | `references/usability.md` (Appendix Y) |
 | Phase 5 entry | `references/execution-steps.md` (Appendix S) |
+| Phase 5 Step 3a and every Phase 6 sync, when an instruction file already exists | `references/instruction-update.md` (Appendix Z) |
 
 ---
 
@@ -112,6 +113,7 @@ applied dynamically regardless of mode:
 |---|---|---|---|
 | 🟢 **Low** | Create new directories, write new files (no prior content) | Auto-execute | Auto-execute |
 | 🟡 **Medium** | Modify existing files, rename directories | Interactive: diff → confirm. Non-interactive (CI): do NOT write - emit a patch file + apply instructions | Display diff → require confirmation |
+| 🟣 **Staged** | Change instruction files when any already exists (`CLAUDE.md`, `AGENTS.md`, `GEMINI.md`, `.workflow-references/`) | Emit a patch file + apply instructions | Never edited live: stage in `.tmp/instruction-update/`, show the diff, give the user one copy command (`references/instruction-update.md`) |
 | 🔴 **High** | Delete files/directories, overwrite existing files | Hard stop → provide user instructions | Forced step-by-step confirmation per item |
 | 🟠 **Home** | Write a user-level instruction file chosen in U1 (e.g. `~/.claude/CLAUDE.md`, `~/.gemini/GEMINI.md`) - outside the workspace, loaded in every project | Never write: emit `user-level-personal-defaults.proposed.md` + next-step instructions | Full diff → per-file confirmation, even for a new file |
 | 🚫 **Prohibited** | External network requests, OAuth flows, cross-repo operations, any write outside the workspace except the U1 user-level instruction files (🟠 Home) | Permanently prohibited | N/A |
@@ -431,7 +433,8 @@ Do not proceed to Phase 5 until the user explicitly confirms.
 
 Execution runs in five risk-tiered steps: directory creation and new-file
 creation (auto-execute), file modifications (diff + confirm), deletions and
-overwrites (explicit confirmation), then the execution summary -- plus Step 3b,
+overwrites (explicit confirmation), then the execution summary -- plus Step 3a,
+existing instruction files (staged for the user's copy), and Step 3b,
 the user-level instruction files (🟠 Home tier), only when U1 != A. The full step
 procedures, their shell commands, and the risk gates are in
 `references/execution-steps.md` -- read it when entering Phase 5, and follow
@@ -459,8 +462,8 @@ affected file.
 > **Post-initialization rule ownership:** the instruction files (`CLAUDE.md` /
 > `AGENTS.md` / `GEMINI.md`, `GIT_WORKFLOW.md`) are read-only to the working
 > agent after initial generation. Day-to-day durable-rule changes land only
-> in `MEMORY.md` (Operational Specification Rules); instruction files change
-> only through this skill or on explicit user instruction.
+> in `MEMORY.md` (Operational Specification Rules); a change to an instruction
+> file is staged, by this skill or any agent, and goes live by the user's copy.
 
 ### Sync Trigger Detection
 
@@ -489,14 +492,14 @@ This change affects shared sections in:
   🤖 AGENTS.md
   🤖 GEMINI.md
 
-Proposed changes will be applied identically to all files above.
-Each file will show a diff for confirmation before writing.
+The new versions will be staged in .tmp/instruction-update/, identical in
+all files above. You will see the diff and get one copy command to run.
 
-Proceed with sync? [yes/no]
+Prepare the sync? [yes/no]
 ```
 
 List only the copies that exist: never recreate one the user deleted.
-Apply Phase 5 risk tiers to all sync operations.
+Follow `references/instruction-update.md`; other files keep their risk tier.
 
 ---
 
@@ -512,7 +515,7 @@ Apply Phase 5 risk tiers to all sync operations.
 | Plan document is partially rejected | Re-enter Phase 4 for rejected sections only; do not regenerate approved sections |
 | Execution interrupted mid-way | Log completed steps; resume from interruption point on next run |
 | File write fails (permissions) | Display exact error; provide `chmod` or `sudo` guidance |
-| Sync conflict: user edited a file manually between generations | Show diff of manual edit vs. proposed sync; ask user which version to keep |
+| Sync conflict: user edited a file manually between generations | Show diff of manual edit vs. proposed sync; ask user which version to keep, then stage that one |
 | Software project detected but Living Documentation mandate not added | Automatically include it; notify user |
 | Confirmation required but environment is non-interactive (CI/sandbox) | Never wait for input; degrade per the Non-interactive rule: emit patch/instruction artifacts and continue |
 | A1 = H (Other) | Ask one branch-selection question: build-like -> S, data/experiment-like -> E, research/report-like -> D, recurring publishing -> C, prompt/agent work -> P, infra/deploy/SRE -> O; if still ambiguous, default to D for writing-like work and say so |

@@ -12,7 +12,7 @@
 ## Structure
 
 - references/: Companion files loaded on demand during skill execution
-- tests/: test_user_level_snippet.sh, the validation snippet's fixture suite; test_elicitation_consumers.sh, every question has a reader; test_detail_ownership.sh, a generated workspace lets the project decide its details (all declared in CHECKS)
+- tests/: test_user_level_snippet.sh, the validation snippet's fixture suite; test_elicitation_consumers.sh, every question has a reader; test_detail_ownership.sh, a generated workspace lets the project decide its details; test_instruction_update.sh, the staging snippet and both copy commands on throwaway projects (all declared in CHECKS)
 - scripts/: build-single-file.sh, which rebuilds dist/ from SKILL.md and references/
 - dist/: Pre-built single-file distribution for environments without multi-file support
 - README.md: Package overview and prompt design spec, with install steps
@@ -61,6 +61,7 @@ seven-phase procedure:
 | references/print-output.md | Press-file rules, only when a deliverable is a PDF for a print shop |
 | references/user-level-files.md | Home-folder instruction files (U1-U3; Claude, Codex, Gemini, Other) and Mode C (Home only): managed personal-defaults block with optional Decision Support (U3), resolution snippet, edge cases |
 | references/user-level-write.md | Phase 5 Step 3b: the Home-tier write procedure, validation table and validation snippet |
+| references/instruction-update.md | Existing instruction files: stage, check, user's copy command, verify (Phase 5 Step 3a, Phase 6) |
 | references/usability.md | Usability rules UX1-UX12, only when people operate the product (A1-use = A) |
 | CHECKS | Checks run by check-artifact.sh A11, one command per line |
 | tests/test_user_level_snippet.sh | Runs the shipped validation snippet on 16 fixtures in a temp dir, must-fail cases included |

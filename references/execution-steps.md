@@ -39,7 +39,9 @@ done
 ### Step 2 - New File Creation (🟢 Low Risk - Auto-execute)
 
 Write each new file with its generated content. For files that did not previously
-exist, write directly. Display a creation log listing **only the files actually
+exist, write directly. **Exception:** if any instruction file already exists,
+write no instruction file here, new ones included: all of them go through
+Step 3a. Display a creation log listing **only the files actually
 generated** per the B0 generation matrix and A5/A6 selections - never a
 hardcoded list:
 
@@ -206,6 +208,14 @@ modify the file and do NOT wait. Write the proposed change as a patch file
 (e.g. `<filename>.proposed.patch`), print the diff and the apply command
 (`git apply <filename>.proposed.patch`), and continue with the remaining steps.
 
+### Step 3a - Existing Instruction Files (🟣 Staged - the user copies)
+
+Only when an instruction file already exists. Never edit it live, and do not use
+the Step 3 diff-and-write for it. Follow `references/instruction-update.md`:
+stage, validate with the Step 2 gates inside the staging folder, show the diff,
+give one copy command, wait, verify, clean up. In a sandbox or CI run, emit
+patch files as in Step 3.
+
 ### Step 3b - User-level Instruction Files (🟠 Home Tier - only when U1 != A)
 
 Runs after every workspace file is written; in Mode C (Home only) it is the
@@ -264,6 +274,7 @@ After all operations complete:
 ║ ✅ Created:   <N> directories                               ║
 ║ ✅ Created:   <N> new files                                 ║
 ║ 🟡 Modified:  <N> existing files                            ║
+║ 🟣 Waiting for your copy: <N> instruction files             ║
 ║ 🔴 Deleted:   <N> items (confirmed by user)                 ║
 ║ ⏭️  Skipped:  <N> items (user chose to skip)               ║
 ╠═════════════════════════════════════════════════════════════╣

@@ -216,6 +216,7 @@ Scratch files never enter history and never outlive the task.
 | Task finished (with or without a commit) | Run the same clear pass; report what was removed, or state that none were created |
 | A stray file this run did not create | Never delete it -- list it and ask the user |
 | Deliverables, source, docs, `MEMORY.md` | Never temp; the clear pass never touches them |
+| `.tmp/instruction-update/` | It waits for the user's copy or rejection |
 
 ### A.9 Update From the Remote Before Building on a Branch
 

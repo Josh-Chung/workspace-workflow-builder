@@ -73,6 +73,7 @@ Rules).
 | Phase 4, when any of that output is a press file (a PDF handed to a print shop) | `references/print-output.md` (Appendix T) as well |
 | Phase 4, only when A1-use = A (people operate the product) | `references/usability.md` (Appendix Y) |
 | Phase 5 entry | `references/execution-steps.md` (Appendix S) |
+| Phase 5 Step 3a and every Phase 6 sync, when an instruction file already exists | `references/instruction-update.md` (Appendix Z) |
 
 ---
 
@@ -112,6 +113,7 @@ applied dynamically regardless of mode:
 |---|---|---|---|
 | 🟢 **Low** | Create new directories, write new files (no prior content) | Auto-execute | Auto-execute |
 | 🟡 **Medium** | Modify existing files, rename directories | Interactive: diff → confirm. Non-interactive (CI): do NOT write - emit a patch file + apply instructions | Display diff → require confirmation |
+| 🟣 **Staged** | Change instruction files when any already exists (`CLAUDE.md`, `AGENTS.md`, `GEMINI.md`, `.workflow-references/`) | Emit a patch file + apply instructions | Never edited live: stage in `.tmp/instruction-update/`, show the diff, give the user one copy command (`references/instruction-update.md`) |
 | 🔴 **High** | Delete files/directories, overwrite existing files | Hard stop → provide user instructions | Forced step-by-step confirmation per item |
 | 🟠 **Home** | Write a user-level instruction file chosen in U1 (e.g. `~/.claude/CLAUDE.md`, `~/.gemini/GEMINI.md`) - outside the workspace, loaded in every project | Never write: emit `user-level-personal-defaults.proposed.md` + next-step instructions | Full diff → per-file confirmation, even for a new file |
 | 🚫 **Prohibited** | External network requests, OAuth flows, cross-repo operations, any write outside the workspace except the U1 user-level instruction files (🟠 Home) | Permanently prohibited | N/A |
@@ -431,7 +433,8 @@ Do not proceed to Phase 5 until the user explicitly confirms.
 
 Execution runs in five risk-tiered steps: directory creation and new-file
 creation (auto-execute), file modifications (diff + confirm), deletions and
-overwrites (explicit confirmation), then the execution summary -- plus Step 3b,
+overwrites (explicit confirmation), then the execution summary -- plus Step 3a,
+existing instruction files (staged for the user's copy), and Step 3b,
 the user-level instruction files (🟠 Home tier), only when U1 != A. The full step
 procedures, their shell commands, and the risk gates are in
 `references/execution-steps.md` -- read it when entering Phase 5, and follow
@@ -459,8 +462,8 @@ affected file.
 > **Post-initialization rule ownership:** the instruction files (`CLAUDE.md` /
 > `AGENTS.md` / `GEMINI.md`, `GIT_WORKFLOW.md`) are read-only to the working
 > agent after initial generation. Day-to-day durable-rule changes land only
-> in `MEMORY.md` (Operational Specification Rules); instruction files change
-> only through this skill or on explicit user instruction.
+> in `MEMORY.md` (Operational Specification Rules); a change to an instruction
+> file is staged, by this skill or any agent, and goes live by the user's copy.
 
 ### Sync Trigger Detection
 
@@ -489,14 +492,14 @@ This change affects shared sections in:
   🤖 AGENTS.md
   🤖 GEMINI.md
 
-Proposed changes will be applied identically to all files above.
-Each file will show a diff for confirmation before writing.
+The new versions will be staged in .tmp/instruction-update/, identical in
+all files above. You will see the diff and get one copy command to run.
 
-Proceed with sync? [yes/no]
+Prepare the sync? [yes/no]
 ```
 
 List only the copies that exist: never recreate one the user deleted.
-Apply Phase 5 risk tiers to all sync operations.
+Follow `references/instruction-update.md`; other files keep their risk tier.
 
 ---
 
@@ -512,7 +515,7 @@ Apply Phase 5 risk tiers to all sync operations.
 | Plan document is partially rejected | Re-enter Phase 4 for rejected sections only; do not regenerate approved sections |
 | Execution interrupted mid-way | Log completed steps; resume from interruption point on next run |
 | File write fails (permissions) | Display exact error; provide `chmod` or `sudo` guidance |
-| Sync conflict: user edited a file manually between generations | Show diff of manual edit vs. proposed sync; ask user which version to keep |
+| Sync conflict: user edited a file manually between generations | Show diff of manual edit vs. proposed sync; ask user which version to keep, then stage that one |
 | Software project detected but Living Documentation mandate not added | Automatically include it; notify user |
 | Confirmation required but environment is non-interactive (CI/sandbox) | Never wait for input; degrade per the Non-interactive rule: emit patch/instruction artifacts and continue |
 | A1 = H (Other) | Ask one branch-selection question: build-like -> S, data/experiment-like -> E, research/report-like -> D, recurring publishing -> C, prompt/agent work -> P, infra/deploy/SRE -> O; if still ambiguous, default to D for writing-like work and say so |
@@ -1858,7 +1861,8 @@ before continuing.
 
 - **Temp clear (BD-6):** delete the temp files this run created (default
   `.tmp/`) and report what was removed, or state that none were created.
-  Never delete a file this run did not create.
+  Never delete a file this run did not create. `.tmp/instruction-update/`
+  waits for the user's copy or rejection.
 
 <!-- FRAGMENT: VISUAL_PRESENTATION -->
 
@@ -2162,7 +2166,8 @@ Scratch work never outlives the task that created it.
   (default `.tmp/`, gitignored). Never scatter scratch files beside real work.
 - **Clear at both boundaries:** immediately before every `git commit`, and
   again the moment a task is finished, delete the temp files YOUR run created
-  and report what was removed (or state that none were).
+  and report what was removed (or state that none were). One exception:
+  `.tmp/instruction-update/` waits for the user's copy or rejection.
 - **Commit is a gate:** a temp path never enters history. If one is staged,
   unstage it (`git restore --staged <path>`), delete it, then commit.
 - **Delete only your own:** never touch user files, deliverables, or untracked
@@ -2220,6 +2225,17 @@ Instruction files (`CLAUDE.md` / `AGENTS.md` / `GEMINI.md` / `.workflow-referenc
 are **read-only** to agents. Durable rule changes go to `MEMORY.md`. Surface
 conflicts with instruction files to the user, except over product details,
 which the next section settles.
+
+When the user asks for a change to an instruction file, prepare it and let the
+user copy it. Write the full new version of each file to
+`.tmp/instruction-update/files/<its normal path>`, show the diff, and give one
+copy command with the real project path: `cp -R
+"<project>/.tmp/instruction-update/files/." "<project>/"`, or in PowerShell
+`Copy-Item -Path "<project>/.tmp/instruction-update/files/*" -Destination
+"<project>/" -Recurse -Force`. The user runs it, or tells you to run exactly
+that command. If a live file changed since you prepared it, prepare it again:
+the copy would erase that change. Afterwards compare the files, then delete the
+folder.
 
 ### Who Decides What
 
@@ -3992,6 +4008,7 @@ Scratch files never enter history and never outlive the task.
 | Task finished (with or without a commit) | Run the same clear pass; report what was removed, or state that none were created |
 | A stray file this run did not create | Never delete it -- list it and ask the user |
 | Deliverables, source, docs, `MEMORY.md` | Never temp; the clear pass never touches them |
+| `.tmp/instruction-update/` | It waits for the user's copy or rejection |
 
 ### A.9 Update From the Remote Before Building on a Branch
 
@@ -5066,7 +5083,9 @@ done
 ### Step 2 - New File Creation (🟢 Low Risk - Auto-execute)
 
 Write each new file with its generated content. For files that did not previously
-exist, write directly. Display a creation log listing **only the files actually
+exist, write directly. **Exception:** if any instruction file already exists,
+write no instruction file here, new ones included: all of them go through
+Step 3a. Display a creation log listing **only the files actually
 generated** per the B0 generation matrix and A5/A6 selections - never a
 hardcoded list:
 
@@ -5233,6 +5252,14 @@ modify the file and do NOT wait. Write the proposed change as a patch file
 (e.g. `<filename>.proposed.patch`), print the diff and the apply command
 (`git apply <filename>.proposed.patch`), and continue with the remaining steps.
 
+### Step 3a - Existing Instruction Files (🟣 Staged - the user copies)
+
+Only when an instruction file already exists. Never edit it live, and do not use
+the Step 3 diff-and-write for it. Follow `references/instruction-update.md`:
+stage, validate with the Step 2 gates inside the staging folder, show the diff,
+give one copy command, wait, verify, clean up. In a sandbox or CI run, emit
+patch files as in Step 3.
+
 ### Step 3b - User-level Instruction Files (🟠 Home Tier - only when U1 != A)
 
 Runs after every workspace file is written; in Mode C (Home only) it is the
@@ -5291,6 +5318,7 @@ After all operations complete:
 ║ ✅ Created:   <N> directories                               ║
 ║ ✅ Created:   <N> new files                                 ║
 ║ 🟡 Modified:  <N> existing files                            ║
+║ 🟣 Waiting for your copy: <N> instruction files             ║
 ║ 🔴 Deleted:   <N> items (confirmed by user)                 ║
 ║ ⏭️  Skipped:  <N> items (user chose to skip)               ║
 ╠═════════════════════════════════════════════════════════════╣
@@ -6533,3 +6561,135 @@ Verification)** with its steps.
 
 Never report "easy to use" or "users will understand" from steps 1 to 3 alone.
 Say what was walked and reviewed, and that no real person has been watched yet.
+
+---
+
+# Appendix Z - source: references/instruction-update.md
+
+---
+id: instruction-update
+scope: "Changing instruction files that already exist: stage the new versions, check them, let the user copy them, verify, clean up"
+read-when: "Phase 5 Step 3a, and every Phase 6 sync: whenever an instruction file already exists in the workspace"
+depends-on: [execution-steps]
+priority: P0
+tags: [instruction-files, staging, copy, sync]
+---
+
+# Instruction Update - Stage, Check, Copy
+
+> An instruction file that already exists is never edited live. The skill writes
+> the new version to a waiting folder; the user reads it and runs one copy
+> command. The live file changes only by the user's own action.
+
+**Why:** the generated files tell every agent that they are read-only. An agent
+that edits them when a skill asks, and not otherwise, has two rules to choose
+between. This way there is one.
+
+### When it applies
+
+| Situation | Do |
+|-----------|-----|
+| No instruction file exists yet | Create them directly (Step 2). There is nothing to protect |
+| At least one exists, whoever wrote it | Stage the whole set here, new files included, so the rules change together and never half |
+| `MEMORY.md`, `README.md`, project files | Not instruction files: Step 2 and Step 3 as usual |
+| A user-level file (U1) | Step 3b and `user-level-write.md`, not here |
+| An instruction file should be deleted | A copy cannot delete. Give the user the delete command, separately, with the reason |
+| Sandbox or CI, nobody can answer | Emit patch files as Step 3 describes: `.tmp/` does not outlive the run |
+
+Instruction files are `CLAUDE.md`, `AGENTS.md`, `GEMINI.md`, any other entry
+file the workspace uses, and everything in `.workflow-references/`.
+
+### Procedure
+
+Run every command from the project root.
+
+1. **Protect the folder.** `git check-ignore -q .tmp/x` must succeed. If not,
+   propose the `.tmp/` line for `.gitignore` first (Step 3). No git: skip this.
+2. **Stage.** Run `iu_stage <path>...` once, naming every existing file that will
+   change.
+   `WAITING` means an earlier update was never copied: show it, and ask whether
+   to continue it or reject it. Never replace it silently.
+3. **Write** the new versions in `.tmp/instruction-update/files/`, each at its
+   normal relative path. Add new files there too. Leave out a copy the user
+   deleted, such as `GEMINI.md`: the copy would restore it.
+4. **Validate** the staged files with the Step 2 validations, run inside
+   `files/`. The entry files must be byte-identical there.
+5. **Check** with `iu_ready`. Continue only on `READY`.
+6. **Show the user:** the diff (`git diff --no-index` on `base/` and `files/`),
+   what agents will do differently, every `NEW` file, and any live file with
+   uncommitted changes, because Git cannot bring those back.
+7. **Give one copy command** for the user's shell, with the real project path
+   filled in. Then stop and wait. A yes to the diff approves the content; the
+   copy is still the user's. Only when the user asks you to run it, or sends the
+   command itself as a message, run exactly that command and nothing else.
+   If time has passed since step 5, run `iu_ready` again first.
+8. **Verify** with `iu_applied`. On `APPLIED`, delete
+   `.tmp/instruction-update/`, report it, and suggest a new session: the loaded
+   rules are still the old ones. On `DIFFERS`, name the files and stop.
+
+| Result | Meaning | Do |
+|--------|---------|-----|
+| `STALE <path>` | The live file changed after staging, and a copy would erase that change | Do not give the command. Show the newer edit. Delete the folder, stage again from the live files, and write the new versions with that edit kept |
+| The user wants changes | Not approved yet | Edit the staged files, then repeat from step 4 |
+| The user rejects it | - | Delete the folder and say so |
+
+**The folder waits for the user's copy.** Clearing temp files before a commit or
+at the end of a task skips it until the user copies or rejects the update.
+
+### Copy command
+
+```bash
+cp -R "<project>/.tmp/instruction-update/files/." "<project>/"
+```
+
+```powershell
+Copy-Item -Path "<project>/.tmp/instruction-update/files/*" -Destination "<project>/" -Recurse -Force
+```
+
+### Snippet
+
+```sh
+# POSIX sh (bash, zsh, Git Bash on Windows). Run from the project root.
+# Writes only inside .tmp/instruction-update/: base/ holds the live versions as
+# they were at staging, files/ the new ones.
+U=.tmp/instruction-update
+
+iu_stage() { # iu_stage <path>...
+  if [ -d "$U" ]; then echo "WAITING an earlier update is in $U"; return 1; fi
+  mkdir -p "$U/base" "$U/files" || return 1
+  for p in "$@"; do
+    [ -f "$p" ] || { echo "SKIP $p does not exist"; continue; }
+    mkdir -p "$U/base/$(dirname "$p")" "$U/files/$(dirname "$p")"
+    cp "$p" "$U/base/$p" && cp "$p" "$U/files/$p" && echo "STAGED $p"
+  done
+}
+
+iu_list() { # every staged file, one relative path per line
+  [ -d "$U/files" ] && (cd "$U/files" && find . -type f | sed 's|^\./||' | sort)
+}
+
+iu_ready() { # exit 0 only when no live file changed since staging
+  [ -n "$(iu_list)" ] || { echo "NOTHING STAGED"; return 1; }
+  if iu_list | {
+    stale=0
+    while IFS= read -r p; do
+      if [ -f "$U/base/$p" ]; then
+        cmp -s "$U/base/$p" "$p" || { echo "STALE $p"; stale=1; }
+      elif [ -e "$p" ]; then echo "STALE $p"; stale=1
+      else echo "NEW $p"; fi
+    done
+    [ "$stale" -eq 0 ]
+  }; then echo "READY"; else return 1; fi
+}
+
+iu_applied() { # exit 0 only when every staged file is live, byte for byte
+  [ -n "$(iu_list)" ] || { echo "NOTHING STAGED"; return 1; }
+  if iu_list | {
+    differs=0
+    while IFS= read -r p; do
+      cmp -s "$U/files/$p" "$p" || { echo "DIFFERS $p"; differs=1; }
+    done
+    [ "$differs" -eq 0 ]
+  }; then echo "APPLIED"; else return 1; fi
+}
+```

@@ -164,7 +164,8 @@ Scratch work never outlives the task that created it.
   (default `.tmp/`, gitignored). Never scatter scratch files beside real work.
 - **Clear at both boundaries:** immediately before every `git commit`, and
   again the moment a task is finished, delete the temp files YOUR run created
-  and report what was removed (or state that none were).
+  and report what was removed (or state that none were). One exception:
+  `.tmp/instruction-update/` waits for the user's copy or rejection.
 - **Commit is a gate:** a temp path never enters history. If one is staged,
   unstage it (`git restore --staged <path>`), delete it, then commit.
 - **Delete only your own:** never touch user files, deliverables, or untracked
@@ -222,6 +223,17 @@ Instruction files (`CLAUDE.md` / `AGENTS.md` / `GEMINI.md` / `.workflow-referenc
 are **read-only** to agents. Durable rule changes go to `MEMORY.md`. Surface
 conflicts with instruction files to the user, except over product details,
 which the next section settles.
+
+When the user asks for a change to an instruction file, prepare it and let the
+user copy it. Write the full new version of each file to
+`.tmp/instruction-update/files/<its normal path>`, show the diff, and give one
+copy command with the real project path: `cp -R
+"<project>/.tmp/instruction-update/files/." "<project>/"`, or in PowerShell
+`Copy-Item -Path "<project>/.tmp/instruction-update/files/*" -Destination
+"<project>/" -Recurse -Force`. The user runs it, or tells you to run exactly
+that command. If a live file changed since you prepared it, prepare it again:
+the copy would erase that change. Afterwards compare the files, then delete the
+folder.
 
 ### Who Decides What
 

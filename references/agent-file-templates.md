@@ -202,7 +202,8 @@ before continuing.
 
 - **Temp clear (BD-6):** delete the temp files this run created (default
   `.tmp/`) and report what was removed, or state that none were created.
-  Never delete a file this run did not create.
+  Never delete a file this run did not create. `.tmp/instruction-update/`
+  waits for the user's copy or rejection.
 
 <!-- FRAGMENT: VISUAL_PRESENTATION -->
 

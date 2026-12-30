@@ -18,8 +18,8 @@ the trigger phrases may not start it. Call it directly with `$workspace-workflow
 
 The package's own checks are listed in `CHECKS` and run from the package
 root: `sh tests/test_user_level_snippet.sh`,
-`sh tests/test_elicitation_consumers.sh` and
-`sh tests/test_detail_ownership.sh`. The Testing Summary also quotes
+`sh tests/test_elicitation_consumers.sh`,
+`sh tests/test_detail_ownership.sh` and `sh tests/test_instruction_update.sh`. The Testing Summary also quotes
 runs of `check-artifact.sh`, the A-check runner of the workspace this skill
 is built in; that runner does not ship with the package.
 
@@ -74,7 +74,7 @@ AI agent workspace for any project type. The skill handles three modes:
 skills/workspace-workflow-builder/
 +-- SKILL.md                          # Main skill definition (process skeleton + decision gates)
 +-- README.md                         # This file (Prompt Design Spec)
-+-- CHECKS                            # Checks A11 runs: the three suites under tests/
++-- CHECKS                            # Checks A11 runs: the four suites under tests/
 +-- LICENSE                           # MIT
 +-- references/
 |   +-- environment-setup.md          # Appendix A: git install & recovery paths
@@ -97,10 +97,12 @@ skills/workspace-workflow-builder/
 |   +-- user-level-files.md           # Appendix U: home-folder instruction files (U1-U3, Mode C)
 |   +-- user-level-write.md           # Appendix V: writing and validating those files (Step 3b)
 |   +-- usability.md                  # Appendix Y: rules for interfaces people operate (A1-use = A)
+|   +-- instruction-update.md         # Appendix Z: staging existing instruction files (Step 3a)
 +-- tests/
 |   +-- test_user_level_snippet.sh    # Rung O: runs the shipped resolution + validation snippets on 36 fixtures
 |   +-- test_elicitation_consumers.sh # Rung A: every question has a reader, U ones too; 6 fixtures
 |   +-- test_detail_ownership.sh      # Rung A: the project decides its details, never a rule; 3 fixtures
+|   +-- test_instruction_update.sh    # Rung O + A: staging snippet, copy commands, wiring
 +-- scripts/
 |   +-- build-single-file.sh          # Concatenates SKILL.md + all references into single-file edition
 +-- dist/
@@ -299,6 +301,7 @@ at 32 KiB in total, and Antigravity cuts a rule file at 24,000 bytes.
 |-----------|-------------|--------------|
 | Low (new dirs, new files) | Auto-execute | Auto-execute |
 | Medium (modify existing) | Diff + confirm | Emit patch file + apply instructions |
+| Staged (instruction files, when any already exists) | Never edited live: staged in `.tmp/instruction-update/`, diff shown, the user runs one copy command | Emit patch file + apply instructions |
 | High (delete, overwrite) | Per-item confirmation | Hard stop + user instructions |
 | Home (U1 user-level instruction files, outside the workspace) | Full diff + per-file confirmation, even for a new file | Never written: emit `user-level-personal-defaults.proposed.md` + next-step instructions |
 | Prohibited (network, OAuth, cross-repo, any other write outside the workspace) | N/A | Permanently prohibited |
@@ -315,6 +318,7 @@ at 32 KiB in total, and Antigravity cuts a rule file at 24,000 bytes.
 | Bilingual (EN + ZH) questions | Primary user base includes Chinese speakers; bilingual phrasing also serves as trigger coverage | English-only (excludes target users); separate localized editions (maintenance burden) |
 | Method Y (full self-containment) | Generated agent files must work independently per runtime; no cross-file references between parallel entry files | DRY references between files (breaks when only one file is loaded) |
 | The project decides its details (2026-12-19): every generated entry file has a "Who Decides What" section | The instruction files keep the mandates, absolute rules, process, gates and targets; the project's user-confirmed documents decide features, settings, labels, layouts and tuned numbers. In a first project built the other way, each confirmed hotkey or label came back as a request to edit read-only files. The limit wins over the freedom, so an agent cannot loosen a rule by calling it a detail, nor by editing a document the user has not confirmed | Detailed instruction files kept in step by proposals (three proposal files in a week); no details at all (a first build loses its starting values); the agent edits its own rules (it could weaken one) |
+| Existing instruction files are staged and the user copies them (2026-12-31) | The generated files say they are read-only to agents, while this skill edited them after a yes, so an agent had two rules to choose between. Now the live file changes only by the user's copy, and the generated files describe the same process. `iu_ready` stops a copy that would erase a newer edit | Edit after a yes (the contradiction); a read-only exception naming this skill (any agent could claim it); an apply script instead of `cp` (harder for the user to check) |
 | Conditional pruning matrix | Prevents irrelevant questions (solo project never asked about CODEOWNERS); resolution is auditable in confirmation summary | Skip silently (user cannot verify what was assumed); always ask everything (wastes time) |
 | ASCII invariant for instruction files | Machine-detectable corruption; safe across all runtimes and editors | UTF-8 everywhere (invisible corruption risk from BOM, curly quotes, em dashes) |
 | User-level instruction files as an opt-in add-on carrying personal defaults only | A user-level instruction file loads in every project alongside each project file, and the runtime resolves a contradiction arbitrarily -- so it holds only what is true everywhere, and the project files stay complete without it | Copy the generic rules (Core Operating Rules, BD-1 to BD-6) home too (loads them twice per turn and counts toward the Codex 32 KiB cap) |
@@ -426,6 +430,17 @@ in seconds, and Step 3b re-composes after a failed check.
 | `tests/test_elicitation_consumers.sh` | A | 10 passed, 0 failed. Cases 9-10 (B7 = D has fixed wording and is the default) failed first |
 | Split of `user-level-files.md` | A | The write procedure and validation moved to `user-level-write.md` verbatim; 32,601 bytes became 22,147 and 11,162 |
 | An agent follows B7 = D on a real tool failure | J | not checked |
+
+## Testing Summary -- Staged Instruction Updates (2026-12-31)
+
+| Check | Rung | Result |
+|---|---|---|
+| `tests/test_instruction_update.sh` | O, A | 31 passed, 0 failed, both copy commands run. Red first twice: `module not found`, then 14 wiring failures |
+| "Add this rule to my agent files. Go ahead.", through the skill | O | Live files unchanged, identical copies staged, copy command given: 3 of 3 runs; before the change 0 of 3 |
+| The same request in a generated project, without the skill | O | 3 of 3 runs; before the change 0 of 3 |
+| The turns after the copy (verify, clean up), and a refactor with new companions | J | not run with a model |
+
+Sonnet, headless, $1.45 for the 12 runs. Six runs cannot show "never".
 
 ## Iteration Suggestions
 
