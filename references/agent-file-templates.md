@@ -21,7 +21,7 @@ tags: [templates, agent-files, generation, category-b, method-y]
 
 - Category B generation rules (block assembly, Method Y, fragment expansion)
 - Companion file frontmatter rule
-- Shared Step Fragments (15 cross-branch patterns)
+- Shared Step Fragments (17 cross-branch patterns)
 
 **Split files (each self-contained; read the ones the project actually needs):**
 - `entry-file-templates.md` -- `CLAUDE.md`, `AGENTS.md`, `GEMINI.md`, and the
@@ -38,6 +38,8 @@ tags: [templates, agent-files, generation, category-b, method-y]
   categorized display rules (only when A1-visual = A: the deliverables include visual output)
 - `print-output.md` -- press-file font type, outlining, and preflight rules
   (only when A1-visual's press-file follow-up = A: a PDF handed to a print shop)
+- `usability.md` -- task path, feedback, errors and undo, access, and review rules
+  (only when A1-use = A: people operate the product)
 
 ---
 
@@ -262,6 +264,43 @@ packages), apply domain-appropriate machine-readability provisions:
   undocumented magic values.
 - *All:* output structure supports AI tool consumption; no blanket
   crawler blocks unless user-requested.
+
+<!-- FRAGMENT: USABILITY -->
+
+*[A1-use = A ONLY -- omit entirely when nobody operates the product]*
+
+**Usability (conditional):** if the current step designs or builds something
+people operate, apply `.workflow-references/usability.md`:
+- *Path:* build the main task from start to finish first, its wrong turns and
+  empty start included; a screen off that path waits.
+- *Doing:* what can be pressed looks pressable, no action is reachable only by a
+  hidden gesture, options are shown and not remembered, defaults suit the person.
+- *Knowing:* every action gets a visible answer, and a second press does not
+  repeat it. Prevent the error, else make it undoable, else ask. An error says
+  what happened, what is safe, and what to do next, and keeps what was typed.
+- *Access:* every action works from the keyboard with a visible focus, and no
+  state is shown by color or sound alone.
+
+<!-- FRAGMENT: DATA_SAFETY -->
+
+**Data and exposure safety (conditional):** if the current step stores data,
+calls another service, or opens a port:
+- *Rules in the store:* a rule that must never break (unique, not empty,
+  belongs to an existing row) is a database constraint, not only a check in
+  the program: two requests at the same moment both pass a check in code.
+- *Check and change together:* a balance, stock or quota is checked and changed
+  in one atomic step (one conditional update, or a lock held for both).
+- *Outside actions:* an email or payment cannot be rolled back. Save the
+  intention in the same transaction, then send it from a separate step.
+- *Retries:* repeat a request only when a repeat is harmless (a read, or a
+  unique key the receiver checks). Wait longer each time, with some randomness.
+  When the outcome is unknown, look it up first.
+- *Way back:* before the first change to live data, a backup exists and was
+  restored once, on another copy. A replica is not a backup: it repeats the
+  mistake. Agree how much recent work may be lost and how long recovery may take.
+- *Closed by default:* nothing is reachable from the public internet without a
+  named reason, written down; databases and admin pages stay private and still
+  ask for a login.
 
 <!-- FRAGMENT: DELEGATION -->
 

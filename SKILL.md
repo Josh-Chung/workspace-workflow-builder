@@ -71,6 +71,7 @@ Rules).
 | Phase 4, Team mode only | `references/git-workflow-team.md` (Appendix Q) |
 | Phase 4, when the project's deliverables include visual output | `references/visual-presentation.md` (Appendix R) |
 | Phase 4, when any of that output is a press file (a PDF handed to a print shop) | `references/print-output.md` (Appendix T) as well |
+| Phase 4, only when A1-use = A (people operate the product) | `references/usability.md` (Appendix Y) |
 | Phase 5 entry | `references/execution-steps.md` (Appendix S) |
 
 ---

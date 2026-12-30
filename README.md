@@ -96,6 +96,7 @@ skills/workspace-workflow-builder/
 |   +-- print-output.md               # Appendix T: press-file font type, outlining, preflight
 |   +-- user-level-files.md           # Appendix U: home-folder instruction files (U1-U3, Mode C)
 |   +-- user-level-write.md           # Appendix V: writing and validating those files (Step 3b)
+|   +-- usability.md                  # Appendix Y: rules for interfaces people operate (A1-use = A)
 +-- tests/
 |   +-- test_user_level_snippet.sh    # Rung O: runs the shipped resolution + validation snippets on 36 fixtures
 |   +-- test_elicitation_consumers.sh # Rung A: every question has a reader, U ones too; 6 fixtures
@@ -124,6 +125,7 @@ skills/workspace-workflow-builder/
 | Phase 4, Category B git workflow | `references/git-workflow-template.md`, `git-setup-template.md`, `git-recovery-template.md` (+ `git-workflow-team.md` for Team mode) |
 | Phase 4, when the project's deliverables include visual output | `references/visual-presentation.md` |
 | Phase 4, when any of that output is a press file (a PDF handed to a print shop) | `references/print-output.md` as well |
+| Phase 4, only when A1-use = A (people operate the product) | `references/usability.md` |
 | Phase 5 entry | `references/execution-steps.md` |
 
 ---
@@ -156,6 +158,7 @@ option produces what it promises stays a J-check.
 | Variable | Question | Options |
 |----------|----------|---------|
 | A1 | Project type & tech stack | Software / Data & ML / Prompt & Agent / Documentation / Content / Ops & Infra / Other |
+| A1-use | Do people operate the product? (Branch S or E) | Yes: `usability.md` and its steps / No |
 | A2 | Team scale | Solo / Small (2-5) / Medium (6-20) / Large (20+) |
 | A3 | CI/CD platform | None / GitHub Actions / Other / Undecided |
 | A4 | Branch strategy | GitHub Flow / Git Flow / Trunk-based / Custom |

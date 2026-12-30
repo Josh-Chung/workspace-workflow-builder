@@ -44,6 +44,10 @@ the next. Do not skip, reorder, or combine steps.
   hard constraints.
 - For Type C: draft the trigger matrix (should-trigger / should-not-trigger /
   ambiguous cases) as part of the spec.
+- **Trial plan:** before any run, record the scenarios, the runs per scenario
+  (start with 3), the pass mark, the baseline (the same scenarios without the
+  artifact, or on its earlier version), and a budget for the whole batch. Mark
+  about a third as held-out scenarios: nobody tunes on them.
 - For Type B or C artifacts that run more than one agent: record the
   agent topology in the spec - for each agent after the lead, the context or
   permission boundary that justifies it, its tools, the files it writes
@@ -128,10 +132,17 @@ the next. Do not skip, reorder, or combine steps.
     should-not-trigger, ambiguous cases), plus Type B-style body simulation
     and package integrity check.
 - **Action 2 (Execution):** execute the test plan step by step.
+  Run the baseline too, and the held-out scenarios once, at the end; one that
+  leads to a change becomes a tuning scenario and needs a replacement. Report
+  every scenario as "k of n" with failures counted; a run cut off by a limit is
+  BLOCKED, outside n. 3 of 3 is "3 of 3 runs", never "always". An artifact that
+  talks with a person gets at least one scenario of several turns, with a side
+  comment, an unclear yes, and a change of mind.
   **Branch P blocked examples:** live target runtime testing, real trigger
   engine evaluation, CI environment behavior, production credential gates.
   <!-- USE: BLOCKED_CLAUSE -->
-- **Action 3 (Reporting):** save a testing summary in the artifact's README.
+- **Action 3 (Reporting):** save a testing summary in the artifact's README,
+  with the baseline's "k of n" beside the artifact's.
 - **Action 4 (Fix & Verify):** switch back to Instruction Architect role,
   fix findings. Repeat until the test plan passes.
   <!-- USE: LOOP_CAP -->

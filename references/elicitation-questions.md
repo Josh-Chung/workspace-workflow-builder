@@ -150,6 +150,34 @@ If A (visual output), also ask:
 and the PRINT_OUTPUT fragment, in addition to the visual ones. Answer B ->
 omit all three.*
 
+**A1-use. Operated Interface (conditional)**
+
+*Trigger: ask when A1 leads to Branch S or E and the product could have
+something people operate -- pages, an app, a desktop window, a dashboard with
+controls, a chat or voice tool. Skip it for libraries, scheduled jobs and
+reports. It is a separate question from A1-visual: a static chart is only
+looked at, and a voice tool is only operated.*
+
+> **会有人直接操作这个产品吗？（点击、输入、选择、说话、等待结果） /
+> Will people operate this product directly (press, type, choose, speak, wait
+> for an answer)?**
+>
+> 如果会，工作流会带上可用性规则：先写用户要完成的任务，每个操作都有反馈，
+> 能撤销就不弹确认框，出错时说清楚下一步，最后请真人试用。
+> *(If yes, the workflow carries usability rules: the user's task comes first,
+> every action gets an answer, undo comes before "are you sure?", errors say
+> what to do next, and real people try it at the end.)*
+>
+> A) **会 / Yes** - 生成 `.workflow-references/usability.md`，并在 Step 1、2、5
+>    使用它
+>    *(Generate `.workflow-references/usability.md`; Steps 1, 2 and 5 use it)*
+>
+> B) **不会 / No** - 只由程序调用，或只供查看，跳过
+>    *(Only programs use it, or people only look at it - skip it)*
+
+*Answer A -> include the `usability.md` companion, its Reference Files row, the
+USABILITY fragment, and the [A1-use = A ONLY] blocks. Answer B -> omit all.*
+
 If A (Software Development), also ask:
 
 > **主要技术栈是什么？ / What is the primary tech stack?**

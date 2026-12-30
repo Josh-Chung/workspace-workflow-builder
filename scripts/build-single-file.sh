@@ -56,6 +56,7 @@ append_appendix "U" "references/user-level-files.md"
 append_appendix "V" "references/user-level-write.md"
 append_appendix "W" "references/git-setup-template.md"
 append_appendix "X" "references/git-recovery-template.md"
+append_appendix "Y" "references/usability.md"
 
 # Sanity checks
 fence_count=$(grep -c '^```' "$OUT" || true)

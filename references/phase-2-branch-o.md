@@ -56,8 +56,10 @@ the next. Do not skip, reorder, or combine steps.
 - **Checkpoint:** stop before any resource that touches production data or
   networking.
 - <!-- USE: SYNC_DOCS -->
+- <!-- USE: DATA_SAFETY -->
 - <!-- USE: PRODUCT_AI_READABILITY -->
 - <!-- USE: VISUAL_PRESENTATION -->
+- <!-- USE: PRINT_OUTPUT -->
 [LOOP FIT = loop ONLY]:
 - <!-- USE: RED_FIRST -->
 
@@ -90,7 +92,8 @@ the next. Do not skip, reorder, or combine steps.
   from the change plan and dry-run output, add the whole-change items that
   could not run until now, covering: plan/diff output matches expectations,
   rollback path documented and tested, no unintended resource deletions,
-  IAM/networking changes are least-privilege, secrets are not hardcoded,
+  IAM/networking changes are least-privilege, every public address has its
+  named reason, the backup was restored once, secrets are not hardcoded,
   monitoring/alerting covers the changed resources.
 - **Action 2 (Execution):** execute the checklist item by item.
   **Agent-verifiable:** plan/diff review, config lint, policy checks, rollback

@@ -44,6 +44,11 @@ the next. Do not skip, reorder, or combine steps.
 - **Documentation Preservation:** Save the approved URD and PRD as files within
   the project directory (e.g., `docs/requirements.md`, `docs/PRD.md`).
 
+[A1-use = A ONLY - Step 1 addition]:
+- **Main task path:** before any screen is designed, write the main task and its
+  path in `docs/PRD.md` (`.workflow-references/usability.md` UX1), with the
+  empty start and what happens when each step goes wrong. The user confirms it.
+
 [A1 = A ONLY - Step 1 addition]:
 - **Business Data Flow Diagram (Mandatory):** After tech stack is decided and
   docs are saved, generate a comprehensive business data flow diagram before any
@@ -73,6 +78,7 @@ the next. Do not skip, reorder, or combine steps.
 - **Explain as you go.** Teach the user *why* you made specific technical choices.
 - **Checkpoint:** Stop at key decision points.
 - <!-- USE: SYNC_DOCS -->
+- <!-- USE: USABILITY -->
 
 [A1 = A ONLY - Step 2 addition]:
 - <!-- USE: DELEGATION -->
@@ -87,8 +93,10 @@ the next. Do not skip, reorder, or combine steps.
 - **Error Handling:** handle real edge cases (BD-2: impossible paths excluded).
 - **Performance:** Ensure speed and responsiveness where relevant.
 - **Finish:** Add details and polish that make it feel "finished."
+- <!-- USE: DATA_SAFETY -->
 - <!-- USE: PRODUCT_AI_READABILITY -->
 - <!-- USE: VISUAL_PRESENTATION -->
+- <!-- USE: PRINT_OUTPUT -->
 
 **Step 4: Debugging & Issue Resolution.**
 - **Self-Test:** Conduct developer-level debugging before formal QA.
@@ -125,6 +133,8 @@ the next. Do not skip, reorder, or combine steps.
   each already has its rung and its recorded first failure. Review all project
   documents (`README.md`, all files in `docs/`) and add only the whole-product
   checks that could not run until now, covering every usage method and feature.
+  For a product that stores data, include the data and exposure safety
+  rules from Step 3: two requests at once on one record, a repeated request, a restore.
 - **Action 2 (Execution):** Execute the Test Plan step-by-step. Record all bugs,
   errors, or UX issues discovered.
   **Browser-based tests:** when the runtime provides browser tooling, execute
@@ -138,6 +148,13 @@ the next. Do not skip, reorder, or combine steps.
 - **Product AI-readability:** domain-appropriate machine-readability checks
   per the PRODUCT_AI_READABILITY provisions in Step 3. Any check the agent
   cannot perform is marked BLOCKED.
+
+[A1-use = A ONLY - Step 5 addition]:
+- **Usability checks:** run UX12 of `.workflow-references/usability.md` in its
+  order: walk the main task and its wrong turns, walk it by keyboard, then the
+  weighted review. A finding that blocks the main task is repaired before
+  delivery. Watching real people is BLOCKED until the user reports it: put the
+  script in the report, and never write "easy to use" without it.
 
 [A1 = A ONLY - Step 5 addition]:
 - Use the Business Data Flow Diagram as a primary input to derive test cases:
